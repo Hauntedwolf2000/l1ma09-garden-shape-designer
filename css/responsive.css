@@ -1,0 +1,50 @@
+/* ==========================================================
+   responsive.css – the 1280 x 720 stage is scaled to fit any
+   window by main.js, so layouts stay identical on desktops,
+   laptops, tablets and classroom displays. These rules handle
+   the edges: phones in portrait, touch targets, and printing.
+   ========================================================== */
+
+/* touch screens: no hover lift that could stick after a tap */
+@media (hover: none){
+  .shape-card:hover:not(:disabled),.token:hover,.pal-item:hover:not(:disabled){transform:none}
+}
+
+/* very wide or very tall windows: keep the stage card look tidy */
+@media (max-width: 700px), (max-height: 420px){
+  #app{border-radius:0}
+}
+
+/* high contrast preference: stronger outlines */
+@media (prefers-contrast: more){
+  .shape-card,.token,.pal-item,.bin,.rcard,.g-tools,.g-check{border-color:var(--ink)}
+  .pstep__label,.muted{color:var(--ink)}
+}
+
+/* ---------- print: the learner's project page (like the template) ---------- */
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  html,body{background:#fff!important;overflow:visible;height:auto}
+  #viewport,.tooltip,.rotate-msg,.splash{display:none!important}
+  .print-area{display:block!important}
+  .pp{padding:8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pp__pics{grid-template-columns:3fr 2fr}
+
+  .pp__top img{height:14mm}
+  .pp__box{margin-bottom:4mm}
+  .pp__box h1{font-size:20pt;margin:0 0 4mm}
+  .pp__box h2{font-size:14pt;margin:0 0 3mm}
+  .pp__img svg{width:100%;height:auto}
+  .pp__box ul{margin:0 0 3mm;padding-left:6mm;font-size:11pt;line-height:1.45}
+  .pp__box p{font-size:11pt;line-height:1.45}
+  @page cert{size:A4 landscape;margin:10mm}
+  .cert--print{page:cert;border:3px solid #410099;border-radius:4mm;padding:4mm;height:180mm;box-shadow:none;animation:none}
+  .cert--print .cert__inner{height:100%;gap:3mm}
+  .cert--print .cert__logo{height:16mm}
+  .cert--print .cert__kicker{font-size:30pt}
+  .cert--print .cert__title{font-size:24pt}
+  .cert--print .cert__small{font-size:13pt}
+  .cert--print .cert__skills li{font-size:11pt}
+  .cert--print .cert__xp{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cert--print .cert__skills li{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

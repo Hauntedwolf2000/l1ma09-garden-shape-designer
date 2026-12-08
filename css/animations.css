@@ -1,0 +1,41 @@
+/* ==========================================================
+   animations.css – short, purposeful motion only.
+   All motion is switched off for prefers-reduced-motion.
+   ========================================================== */
+@keyframes stageEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.stage-enter{animation:stageEnter .4s var(--ease) both}
+
+@keyframes popIn{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+.pop-in{animation:popIn .45s var(--ease) both}
+g.pop-in{transform-box:fill-box;transform-origin:center}
+
+@keyframes ctaPulse{0%,100%{box-shadow:0 4px 0 var(--brand-600),0 0 0 0 rgba(65,0,153,.35)}50%{box-shadow:0 4px 0 var(--brand-600),0 0 0 10px rgba(65,0,153,0)}}
+@keyframes armPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes xpFloat{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-28px)}}
+@keyframes stepWin{0%{transform:scale(1.12)}35%{transform:scale(1.45) rotate(-8deg)}60%{transform:scale(1.2) rotate(6deg)}100%{transform:scale(1.12)}}
+@keyframes tick{0%{transform:scale(.5)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes slotGlow{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes slotWrong{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes standUp{from{transform:rotateX(0deg);opacity:0}to{transform:rotateX(-90deg);opacity:1}}
+@keyframes badgeIn{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.15) rotate(8deg)}100%{transform:scale(1)}}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(720px) rotate(540deg);opacity:0}}
+@keyframes flashOk{0%{box-shadow:0 0 0 0 rgba(31,157,85,.6)}100%{box-shadow:0 0 0 18px rgba(31,157,85,0)}}
+.flash-ok{animation:flashOk .9s ease-out}
+
+@keyframes handTap{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes handRing{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.5);opacity:0}}
+@keyframes missionLife{0%{opacity:0}10%{opacity:1}82%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes missionTitle{0%{transform:scale(1.8);opacity:0;letter-spacing:.4em}100%{transform:scale(1);opacity:1;letter-spacing:.06em}}
+@keyframes missionXp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes guideFlash{0%{background:var(--accent-100)}100%{background:transparent}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .mission.is-show{animation:none!important}
+  .hint-hand span,.hint-hand::before{animation:none!important}
+}
+@keyframes pmapPulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes pipTalk{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-6px) rotate(-1deg)}70%{transform:translateY(-2px) rotate(1deg)}}
+@keyframes pipBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012,1.018)}}
+@keyframes stepPulse{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+@keyframes pipLine{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}

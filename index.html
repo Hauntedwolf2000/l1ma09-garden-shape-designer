@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Garden Shape Designer | L1MA09</title>
+  <link rel="icon" href="Assets/Logo/ulipsu-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div id="viewport">
+    <div id="app" role="application" aria-label="Garden Shape Designer">
+
+      <!-- Top navigation bar: title left, icon buttons + logo right -->
+      <header class="topbar">
+        <h1 class="topbar__title" id="stageTitle">Garden Shape Designer</h1>
+        <nav class="topbar__tools" aria-label="Project tools">
+          <button class="icon-btn" id="btnHint" type="button" aria-label="Show a hint" data-tip="Hint">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.2 9.2a2.9 2.9 0 1 1 4.1 2.7c-.8.4-1.3 1-1.3 1.9v.6"/><circle cx="12" cy="17.6" r=".6" class="fill"/></svg>
+          </button>
+          <div class="xp-pill" id="xpPill" role="status" aria-live="polite" data-tip="Score (XP)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>
+            <span id="xpValue">0</span><span class="xp-pill__unit">XP</span>
+          </div>
+          <button class="icon-btn" id="btnSound" type="button" aria-label="Mute sound" aria-pressed="false" data-tip="Sound on">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-sound-on"><path class="fill" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-sound-off"><path class="fill" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>
+          </button>
+          <button class="icon-btn" id="btnRestart" type="button" aria-label="Restart this activity" data-tip="Restart activity">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4 3.5v4.8h4.8"/></svg>
+          </button>
+          <span class="topbar__divider" aria-hidden="true"></span>
+          <img class="topbar__logo" src="Assets/Logo/ulipsu-logo.svg" alt="Ulipsu">
+        </nav>
+      </header>
+
+      <!-- Simulation workspace -->
+      <main class="workspace" id="workspace" tabindex="-1">
+        <div class="task-bar">
+          <p class="task-bar__text" id="taskText"></p>
+          <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+        </div>
+        <div class="stage-host" id="stageHost"></div>
+      </main>
+
+      <!-- Footer: Back CTA, progress / hint area, primary CTA -->
+      <footer class="footbar">
+        <button class="btn btn--secondary" id="btnBack" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          <span>Back</span>
+        </button>
+
+        <div class="foot-center">
+          <div class="progress" id="progressPanel" aria-label="Learning progress">
+            <div class="progress__track"><div class="progress__fill" id="progressFill"></div></div>
+            <ol class="progress__steps" id="progressSteps"></ol>
+          </div>
+          <div class="hintbox" id="hintPanel" role="region" aria-label="Hint" aria-hidden="true">
+            <span class="hintbox__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>
+            </span>
+            <span class="hintbox__level" id="hintLevel"></span>
+            <p class="hintbox__text" id="hintText"></p>
+            <button class="btn btn--ghost btn--sm" id="btnHintMore" type="button">Another hint</button>
+            <button class="icon-btn icon-btn--close" id="btnHintClose" type="button" aria-label="Close hint" data-tip="Close hint">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn btn--primary" id="btnNext" type="button">
+          <span id="btnNextLabel">Next</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </footer>
+
+      <!-- visual hint: a pointing hand placed on the next thing to tap -->
+      <div class="hint-hand" id="hintHand" aria-hidden="true"><span>👆</span></div>
+
+      <!-- Pip, the voice-over character, with the focus shade -->
+      <div class="narrator" id="narrator" hidden></div>
+
+      <!-- stage completion banner -->
+      <div class="mission" id="mission" role="status" aria-live="assertive" aria-hidden="true">
+        <div class="mission__band">
+          <p class="mission__title">Mission passed</p>
+          <p class="mission__stage" id="missionStage"></p>
+          <p class="mission__xp" id="missionXp"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rotate-msg" id="rotateMsg" aria-hidden="true">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="8" width="28" height="48" rx="5"/><path d="M8 40a24 24 0 0 0 24 18M56 24A24 24 0 0 0 32 6"/></svg>
+    <p>Turn your device sideways to design your garden.</p>
+  </div>
+
+  <div id="tooltip" class="tooltip" role="tooltip" aria-hidden="true"></div>
+  <div id="printArea" class="print-area" aria-hidden="true"></div>
+
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/simulation.js"></script>
+  <script src="js/path.js"></script>
+  <script src="js/assessment.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/hints.js"></script>
+  <script src="js/narrator.js"></script>
+  <script src="js/garden3d.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/activities/intro.js"></script>
+  <script src="js/activities/decide.js"></script>
+  <script src="js/activities/sort.js"></script>
+  <script src="js/activities/lab.js"></script>
+  <script src="js/activities/moves.js"></script>
+  <script src="js/activities/build.js"></script>
+  <script src="js/activities/garden.js"></script>
+  <script src="js/activities/report.js"></script>
+  <script src="js/activities/done.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
