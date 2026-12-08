@@ -180,7 +180,7 @@ and open http://localhost:8137. To start the whole project again, open the certi
 Current Chrome, Edge, Firefox and Safari on desktops, laptops, tablets and classroom displays (touch, mouse and keyboard). Phones work in landscape. Portrait phones get a rotate message, because the simulations need the width.
 
 ## Interface notes (from Design/Design.png)
-- **Top bar**: the title on the left. On the right, icon buttons with tooltips and screen-reader labels: Hint, XP score, Sound, Restart (press twice to confirm), then a divider and the logo.
+- **Top bar**: the title on the left. On the right, icon buttons with tooltips and screen-reader labels: Hint, XP score, Sound, Restart (press twice to confirm; clears all saved progress and starts the project from the intro), then a divider and the logo.
 - **Footer**:
   - Left: Back.
   - Centre: a small, display-only stage progress bar (it is not clickable: stages are reached with Back and Next). Dots show done (green tick), current (purple with a pulsing ring), open and locked stages, and the fill grows with the current stage's tasks. Opening a hint replaces the bar with a hint panel. The panel has an "Another hint" button and an **X** that brings the progress bar back.
@@ -221,7 +221,7 @@ Current Chrome, Edge, Firefox and Safari on desktops, laptops, tablets and class
   - A bug where an untouched "0" was marked wrong was found and fixed.
 - Footer and controls:
   - The hint opens in the footer and X restores the progress bar.
-  - Restart (two clicks) resets only the current activity.
+  - Restart (two clicks) starts the whole project over: saved progress, XP, brief choices, name and the 3D picture are cleared, and the intro opens with Pip from the first line.
   - Progress resumes after a reload.
   - The layout was checked at 1024 × 768, at desktop size, and on a 375 × 812 phone (rotate message).
 - Guidance round (second request):

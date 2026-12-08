@@ -71,8 +71,13 @@
       s.finishedAt = null;
       this.save();
     },
+    /* start the whole project over: every saved trace of this project is removed
+       (the current save and any older saves of it); only the sound setting is kept */
     resetAll: function () {
       var muted = s.muted;
+      try {
+        Object.keys(localStorage).forEach(function (k) { if (k.indexOf('ulipsu_L1MA09_garden') === 0) localStorage.removeItem(k); });
+      } catch (e) { /* storage blocked: the fresh state below still applies */ }
       s = defaults();
       s.muted = muted;
       this.save();

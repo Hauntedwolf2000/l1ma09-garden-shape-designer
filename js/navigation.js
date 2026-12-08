@@ -131,9 +131,9 @@
       btnBack.disabled = s.stage === 0;
       btnBack.hidden = st.id === 'intro';
       btnHint.disabled = !(current && current.hints);
-      btnRestart.disabled = st.id === 'intro' || current === App.Activities.decide;
-      btnRestart.setAttribute('aria-label', st.id === 'done' ? 'Start the whole project again' : 'Restart this activity');
-      if (!restartArmed) btnRestart.setAttribute('data-tip', st.id === 'done' ? 'Start over' : 'Restart activity');
+      btnRestart.disabled = st.id === 'intro' && s.unlocked === 0 && !Object.keys(s.awards).length;   // nothing to clear yet
+      btnRestart.setAttribute('aria-label', 'Start the whole project again');
+      if (!restartArmed) btnRestart.setAttribute('data-tip', 'Start over');
       App.Progress.setTask(current && current.progress ? current.progress() : 0);
       if (current && current.guide) { var g = ''; try { g = current.guide(); } catch (e) { g = ''; } if (g && taskEl.textContent !== g) { taskEl.textContent = g; taskEl.classList.remove('is-new'); void taskEl.offsetWidth; taskEl.classList.add('is-new'); } }
       App.Hints.check();
@@ -144,16 +144,19 @@
       if (!restartArmed) {
         restartArmed = true;
         btnRestart.classList.add('is-armed');
-        btnRestart.setAttribute('data-tip', st.id === 'done' ? 'Click again to start over' : 'Click again to reset this activity');
+        btnRestart.setAttribute('data-tip', 'Click again to start the whole project over');
         showTip(btnRestart);
         restartTimer = setTimeout(disarmRestart, 3000);
         return;
       }
       disarmRestart();
-      if (st.id === 'done') { App.State.resetAll(); Nav.go(0); App.Progress.render(); return; }
-      App.State.resetStage(st.id);
-      Nav.mount();
-      ctx.feedback('Activity reset. Your other work is saved.', 'info');
+      // the whole project starts over from the intro: saved progress, XP, choices and name are cleared
+      if (App.Narrator) App.Narrator.stop();
+      App.Hints.hide();
+      if (App.Mission) { App.Mission.lockUntil = 0; App.Mission.hide(); }
+      App.State.resetAll();
+      App.Progress.render();
+      Nav.go(0);
     }
   };
   function disarmRestart() {
