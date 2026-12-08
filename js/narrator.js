@@ -4,15 +4,18 @@
    learner focuses on Pip, and each line is spoken aloud (Web Speech
    API) with a caption bubble. Each stage is narrated once; the >> button
    skips it. Sound off = captions only, auto-advancing.
-   The words come from narration.js (App.NARRATION).
+   The words come from narration.js (App.NARRATION). A recorded clip
+   vo/<clip id>.mp3 (made with VO Studio) plays when it exists; otherwise
+   the browser voice reads the line.
    Nothing is recorded or sent anywhere.
    ========================================================== */
 (function () {
   'use strict';
   var App = window.App = window.App || {};
 
-  /* the lines themselves live in narration.js */
-  var SCRIPT = App.NARRATION || {};
+  /* the lines themselves live in narration.js (Output root, read by VO Studio) */
+  var SCRIPT = App.NARRATION || {}, IDS = App.NARRATION_IDS || {};
+  var clip = null, noClip = {}, curKey = null;   // recorded clip playing now; clips known to be missing
 
   /* Pip: half-body character image (generated with Codex image generation), rises from above the footer */
   var PIP = '<img class="pip" src="Assets/Images/Characters/pip-half.png" alt="" draggable="false">';
@@ -61,7 +64,7 @@
   }
 
   function talking(on) { root.classList.toggle('is-talking', !!on); }
-  function stopAudio() { clearTimeout(timer); if (canSpeak()) window.speechSynthesis.cancel(); talking(false); }
+  function stopAudio() { clearTimeout(timer); if (clip) { clip.onended = clip.onerror = null; clip.pause(); clip = null; } if (canSpeak()) window.speechSynthesis.cancel(); talking(false); }
 
   function paintLine() {
     textEl.textContent = lines[idx];
@@ -74,8 +77,26 @@
     stopAudio();
     var line = lines[idx], my = idx;
     var readMs = Math.max(2400, line.split(/\s+/).length * 330 + 900);
-    if (muted() || !canSpeak()) { timer = setTimeout(function () { if (open && idx === my) advance(false); }, readMs + 1200); return; }
+    if (muted() || (!canSpeak() && !(IDS[curKey] || [])[my])) { timer = setTimeout(function () { if (open && idx === my) advance(false); }, readMs + 1200); return; }
     if (needTap) { playBtn.hidden = false; return; }
+    var id = (IDS[curKey] || [])[my];
+    if (id && !noClip[id]) { playClip(id, my, readMs); return; }
+    speakLine(line, my, readMs);
+  }
+  /* recorded voice-over from VO Studio; if the file is missing, the browser voice takes over */
+  function playClip(id, my, readMs) {
+    var a = clip = new Audio('vo/' + id + '.mp3');
+    a.onplaying = function () { talking(true); };
+    a.onended = function () { talking(false); clip = null; timer = setTimeout(function () { if (open && idx === my) advance(false); }, 700); };
+    a.onerror = function () { if (clip !== a) return; clip = null; noClip[id] = true; if (open && idx === my) speakLine(lines[my], my, readMs); };
+    var p = a.play();
+    if (p && p.catch) p.catch(function (e) {
+      if (clip !== a) return;
+      if (e && e.name === 'NotAllowedError') { clip = null; needTap = true; playBtn.hidden = false; }   // browser wants a tap first
+    });
+  }
+  function speakLine(line, my, readMs) {
+    if (!canSpeak()) { timer = setTimeout(function () { if (open && idx === my) advance(false); }, readMs + 1200); return; }
     var u = new SpeechSynthesisUtterance(line);
     if (voice) u.voice = voice;
     u.lang = voice ? voice.lang : 'en-GB';
@@ -123,8 +144,8 @@
       s.narrated[key] = true; App.State.save();
       if (App.Hints) App.Hints.hide();
       stopAudio();
-      lines = SCRIPT[key]; idx = 0; onDone = done || null; open = true;
-      needTap = !muted() && canSpeak() && !activated();
+      lines = SCRIPT[key]; curKey = key; idx = 0; onDone = done || null; open = true;
+      needTap = !muted() && !activated();
       playBtn.hidden = !needTap;
       root.hidden = false;
       root.classList.remove('is-leaving');

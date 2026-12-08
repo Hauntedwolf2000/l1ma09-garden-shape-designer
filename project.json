@@ -1,0 +1,15 @@
+{
+ "id": "L1MA09-GSD",
+ "code": "L1MA09",
+ "title": "Garden Shape Designer",
+ "short": "Design a garden with 2D and 3D shapes",
+ "subject": "Mathematics",
+ "level": "L1",
+ "version": "1.0.0",
+ "guideName": "Pip",
+ "narration": "narration.js",
+ "voiceover": {
+  "voice": "",
+  "clips": "vo/<clip id>.mp3 (made with VO Studio); a line with no clip uses the browser voice"
+ }
+}

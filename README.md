@@ -77,6 +77,7 @@ It is shown in the chosen presentation style.
 - **Automatic dismissal**: once the learner does what the hint points at, the footer hint and the hand close on their own and the progress bar returns. X still closes it by hand.
 - **Guided garden**: the garden walks through numbered steps (add each element, make the L-shaped seat, use a flip, a turn and a slide, submit). For the L-seat it searches for a free spot the bench can actually slide to, so the guidance never points at a blocked square.
 - **MISSION PASSED**: finishing any stage for the first time shows a full-width "MISSION PASSED" banner with the stage name and the XP earned in that stage (for example "+100 XP"). It fades after about 3 seconds or on a tap. With reduced motion it appears without animation.
+- **Recorded voice-over (VO Studio)**: Pip's words are in `narration.js` at the top of Output, one clip id per line (intro1–intro5, n_brief, n_sort, n_lab, n_moves, n_build, n_garden, n_report, n_done). Open the Output folder in VO Studio (`Digital_project/VO_Studio/Start VO Studio.cmd`) to make each clip in your own VoiceStudio voice; clips are saved to `vo/<clip id>.mp3` and Pip plays them. A line with no clip is read by the browser voice. The project id in `project.json` is `L1MA09-GSD` so VO Studio never pairs it with the other L1MA09 build in `Digital_project/output`. Commit and push `vo/` to put new clips on the live site.
 - **Pip, the voice-over guide**: a half-body character image generated with Codex image generation (`Assets/Images/Characters/pip-half.png`). Pip rises from the bottom of the workspace, just above the footer; the shade covers only the top bar and workspace, so the footer is never overlapped. Each line is spoken aloud with the browser's built-in speech (Web Speech API), with a caption bubble. Pip explains the project on the intro (5 short lines, which replace the old text boxes) and introduces each stage in one line, once per learner. Next / Got it, the replay icon, Esc or the **▸▸** button (bottom-right, icon only) control it. If the browser blocks audio until the first tap, a "Tap to listen" button appears. With sound off or no voice, the captions move on by themselves. No audio files are downloaded and nothing is sent anywhere. The top-bar "Hear Pip again" button was removed.
 - **No stale instructions**: the task line never refers to Pip after Pip leaves (the intro line is now "Press Start to begin your garden project."), and no hint refers to tapping the progress bar.
 - **Correct answer after 3 wrong tries**: on every checked task, the third wrong try shows the answer (`App.Assess.REVEAL_AFTER = 3`), and that item earns no XP. The second wrong try warns "One more try, then I will show you".
@@ -152,9 +153,12 @@ Counting the decision screens as part of the design work (the learner is making 
 ```
 Output/
 ├── index.html
+├── narration.js   (every line Pip says, one clip id per line; read by VO Studio)
+├── project.json   (project id and voice-over settings for VO Studio)
+├── vo/            (recorded clips <clip id>.mp3 made with VO Studio; created when the first clip is made)
 ├── README.md
 ├── css/  style.css · components.css · animations.css · responsive.css
-├── js/   main.js · simulation.js · path.js · narration.js (Pip's lines) · narrator.js (player) · garden3d.js · navigation.js · progress.js · hints.js · assessment.js · state.js
+├── js/   main.js · simulation.js · path.js · narrator.js (Pip player) · garden3d.js · navigation.js · progress.js · hints.js · assessment.js · state.js
 │   └── activities/  intro.js · decide.js · sort.js · lab.js · moves.js · build.js · garden.js · report.js · done.js
 │   ├── vendor/  three.min.js (three.js r147, MIT, see three.LICENSE.txt)
 └── Assets/
