@@ -51,7 +51,7 @@
 
       btnBack.addEventListener('click', function () { Nav.go(App.State.get().stage - 1); });
       btnNext.addEventListener('click', function () {
-        if (btnNext.disabled || btnNext._busy) return;
+        if (btnNext.disabled || btnNext._busy || (App.Mission && App.Mission.locked())) return;
         btnNext._busy = true; setTimeout(function () { btnNext._busy = false; }, 350); // no double actions
         var c = Nav.cta();
         if (c && c.action) c.action();
@@ -123,8 +123,10 @@
       btnNext.hidden = !c;
       if (c) {
         btnNextLabel.textContent = c.label;
-        btnNext.disabled = !c.enabled;
-        btnNext.classList.toggle('is-ready', !!c.enabled && (/^Next/.test(c.label) || c.label === 'Finish' || c.label === 'Start' || c.label === 'Lock in choice'));
+        var held = App.Mission && App.Mission.locked();
+        btnNext.disabled = !c.enabled || held;
+        btnNext.classList.toggle("is-held", !!held);
+        btnNext.classList.toggle('is-ready', !!c.enabled && !held && (/^Next/.test(c.label) || c.label === 'Finish' || c.label === 'Start' || c.label === 'Lock in choice'));
       }
       btnBack.disabled = s.stage === 0;
       btnBack.hidden = st.id === 'intro';

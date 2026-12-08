@@ -133,10 +133,17 @@
       if (selected) return 'Now tap the box where this shape belongs.';
       return 'Drag a shape into the 2D box or the 3D box (' + n + ' of ' + ITEMS.length + ' sorted).';
     },
-    pointer: function () {
+    pointer: function (level) {
       var before = Object.keys(d().placed).length, sel = selected;
       return {
         find: function () { return selected ? el.querySelector('.bins') : el.querySelector('.pile .shape-card'); },
+        /* the hand acts out the drag; only the last hint shows the right box */
+        to: function () {
+          if (selected) return null;
+          var c = el.querySelector('.pile .shape-card');
+          if (!c) return null;
+          return level >= 2 ? el.querySelector('[data-drop="' + App.FACTS[c.dataset.shape].dim + 'd"]') : el.querySelector('.bins');
+        },
         done: function () { return Object.keys(d().placed).length > before || (!sel && !!selected); }
       };
     },

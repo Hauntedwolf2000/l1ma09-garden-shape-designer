@@ -76,6 +76,8 @@
   /* "MISSION PASSED" banner shown once when a stage is completed */
   var missionTimer = null;
   App.Mission = {
+    lockUntil: 0,
+    locked: function () { return Date.now() < App.Mission.lockUntil; },
     show: function (stageId) {
       var box = document.getElementById('mission'), st = App.STAGES.filter(function (x) { return x.id === stageId; })[0];
       var s = App.State.get(), xp = 0;
@@ -88,6 +90,9 @@
       clearTimeout(missionTimer);
       missionTimer = setTimeout(App.Mission.hide, 2800);
       box.onclick = App.Mission.hide;
+      // Next stays locked for 2 s so the learner sees the result before moving on
+      App.Mission.lockUntil = Date.now() + 2000;
+      if (App.Nav) { App.Nav.refresh(); setTimeout(function () { App.Nav.refresh(); }, 2050); }
     },
     hide: function () {
       var box = document.getElementById('mission');

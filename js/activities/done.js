@@ -55,7 +55,7 @@
     var items = App.State.data('garden').items, rows = App.Assess.gardenShapes(items), sc = App.Path.scenario(), lm = App.Build.landmark();
     var theme = App.Path.pick('present').key;
     return '<div class="pp pp--' + theme + '">' +
-      '<div class="pp__top"><div><p class="pp__kicker">L1MA09 Project \u00b7 ' + App.Path.pick('present').title + '</p><h1>' + sc.title + '</h1><p class="pp__code">Design path ' + App.Path.code() + '</p></div><img src="Assets/Logo/ulipsu-logo.svg" alt="Ulipsu"></div>' +
+      '<div class="pp__top"><div><p class="pp__kicker">L1MA09 Project \u00b7 ' + App.Path.pick('present').title + '</p><h1>' + sc.title + '</h1></div><span class="pp__logo"><img src="Assets/Logo/ulipsu-logo.svg" alt="Ulipsu"></span></div>' +
       '<section class="pp__box"><h2>The problem</h2><p><b>Client: ' + sc.client + '.</b> ' + sc.problem + '</p></section>' +
       '<section class="pp__box"><h2>My design decisions</h2>' + decisionsList() + '</section>' +
       '<section class="pp__box"><h2>My solution</h2><p>' + solution() + '</p><div class="pp__pics"><div class="pp__img">' + App.Garden.snapshot(items, 40) + '</div><div class="pp__img pp__img--lm">' + lm.svg + '</div></div>' + shot3d() + '</section>' +
@@ -69,22 +69,24 @@
   function esc(t) { return String(t || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   function certHTML(forPrint) {
-    var s = App.State.get(), name = s.learnerName || '';
+    var s = App.State.get(), name = s.learnerName || '', sc = App.Path.scenario();
     return '<div class="cert' + (forPrint ? ' cert--print' : '') + '">' +
       '<div class="cert__inner">' +
-        '<img class="cert__logo" src="Assets/Logo/ulipsu-logo.svg" alt="Ulipsu">' +
-        '<p class="cert__kicker">Certificate of Completion</p>' +
-        '<p class="cert__small">This certifies that</p>' +
-        (forPrint ? '<p class="cert__name-print">' + (esc(name) || '&nbsp;') + '</p>'
-                  : '<input class="cert__name" id="certName" type="text" maxlength="40" autocomplete="off" placeholder="Type your name" aria-label="Your name for the certificate" value="' + esc(name) + '">') +
-        '<p class="cert__small">has completed the project</p>' +
-        '<h2 class="cert__title">Garden Shape Designer</h2>' +
-        '<p class="cert__brief">' + App.Path.scenario().title + ' for ' + App.Path.scenario().client + '</p>' +
-        '<ul class="cert__skills">' + SKILLS.map(function (k) { return '<li>' + App.icon(k.icon) + k.text + '</li>'; }).join('') + '</ul>' +
+        '<header class="cert__head"><img class="cert__logo" src="Assets/Logo/ulipsu-logo.svg" alt="Ulipsu">' +
+        '<p class="cert__kicker">Certificate of Completion</p></header>' +
+        '<div class="cert__body">' +
+          '<p class="cert__small">This certifies that</p>' +
+          (forPrint ? '<p class="cert__name-print">' + (esc(name) || '&nbsp;') + '</p>'
+                    : '<input class="cert__name" id="certName" type="text" maxlength="40" autocomplete="off" placeholder="Type your name" aria-label="Your name for the certificate" value="' + esc(name) + '">') +
+          '<p class="cert__small">has completed the project</p>' +
+          '<h2 class="cert__title">Garden Shape Designer</h2>' +
+          '<p class="cert__brief">' + sc.title + ' for ' + sc.client + '</p>' +
+        '</div>' +
+        '<ul class="cert__skills">' + SKILLS.map(function (k) { return '<li>' + App.icon(k.icon) + '<span>' + k.text + '</span></li>'; }).join('') + '</ul>' +
         '<div class="cert__foot">' +
-          '<div class="cert__date"><b>' + dateText() + '</b><span>Date</span></div>' +
+          '<div class="cert__meta"><b>' + dateText() + '</b><span>Date</span></div>' +
           '<div class="cert__xp">' + App.icon('star') + '<b>' + App.State.xp() + '</b><span>XP earned</span></div>' +
-          '<div class="cert__date"><b>' + App.Path.code() + '</b><span>Design path</span></div>' +
+          '<div class="cert__meta"><b>L1MA09</b><span>Project</span></div>' +
         '</div>' +
       '</div></div>';
   }
@@ -98,7 +100,9 @@
   function printProject() {
     var area = document.getElementById('printArea');
     area.className = 'print-area';
-    area.innerHTML = projectHTML();
+    // a spacer row that repeats on every printed page keeps a white edge (the page itself has no margin)
+    var pad = '<table class="print-pad"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td>';
+    area.innerHTML = projectHTML().replace(/^(<div class="pp[^"]*">)/, '$1' + pad).replace(/<\/div>$/,'</td></tr></tbody></table></div>');
     window.print();
   }
   var view = 'cert';

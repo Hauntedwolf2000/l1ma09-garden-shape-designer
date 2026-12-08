@@ -7,7 +7,8 @@
      and the hand disappear on their own.
    Activities provide:
      hints()   -> [text, text, ...]  (each level adds help)
-     pointer() -> { find: () => Element | {el, x, y}, done: () => bool }
+     pointer(level) -> { find: () => Element | {el, x, y}, to?: () => Element, done: () => bool }
+       (when to() gives an element the hand acts out a drag from find() to it)
    ========================================================== */
 (function () {
   'use strict';
@@ -37,7 +38,7 @@
       if (!list.length) return;
       level = 0;
       open = true;
-      ptr = a.pointer ? a.pointer() : null;
+      ptr = a.pointer ? a.pointer(0) : null;
       var s = App.State.get(), id = App.STAGES[s.stage].id;
       s.hints[id] = (s.hints[id] || 0) + 1;
       App.State.save();
@@ -52,7 +53,7 @@
       var a = App.Nav.activity();
       list = (a && a.hints && a.hints()) || list;
       level = Math.min(level + 1, list.length - 1);
-      if (a && a.pointer) ptr = a.pointer();          // point at the newest next step
+      if (a && a.pointer) ptr = a.pointer(level);          // point at the newest next step
       this.paint();
       this.reposition();
       App.Anim.pop(textEl);
@@ -65,7 +66,7 @@
     },
     hide: function () {
       ptr = null;
-      hand.classList.remove('is-show');
+      hand.classList.remove('is-show', 'is-drag');
       if (!open) return;
       open = false;
       panel.classList.remove('is-open'); prog.classList.remove('is-hidden');
@@ -82,7 +83,7 @@
     },
     /* places the hand so its fingertip touches the target */
     reposition: function () {
-      if (!open || !ptr) { hand.classList.remove('is-show'); return; }
+      if (!open || !ptr) { hand.classList.remove('is-show', 'is-drag'); return; }
       var t = null;
       try { t = ptr.find(); } catch (e) { t = null; }
       var app = document.getElementById('app'), ar = app.getBoundingClientRect(), sc = App.scale || 1, x, y;
@@ -101,6 +102,15 @@
       hand.style.left = ((x - ar.left) / sc) + 'px';
       hand.style.top = ((y - ar.top) / sc) + 'px';
       if (fresh) { void hand.offsetWidth; hand.style.transition = ''; }
+      // drag demo: the hand presses on the item and glides to where it goes
+      var to = null;
+      try { to = ptr.to ? ptr.to() : null; } catch (e2) { to = null; }
+      if (to && to.isConnected && to.getClientRects().length) {
+        var tb = to.getBoundingClientRect();
+        hand.style.setProperty('--dx', ((tb.left + tb.width / 2 - x) / sc) + 'px');
+        hand.style.setProperty('--dy', ((tb.top + tb.height / 2 - y) / sc) + 'px');
+        hand.classList.add('is-drag');
+      } else hand.classList.remove('is-drag');
       hand.classList.add('is-show');
     },
     isOpen: function () { return open; }

@@ -491,6 +491,12 @@
       var snap = JSON.stringify([g().items, g().counts, selectedId, g().view]);
       return {
         find: function () { return step().target(); },
+        /* adding from the list: the hand carries the element onto the plot */
+        to: function () {
+          var t = step().target();
+          if (!t || !t.classList || !t.classList.contains('pal-item')) return null;
+          return el.querySelector(is3d() ? '.g3d' : '.g-board');
+        },
         done: function () { return JSON.stringify([g().items, g().counts, selectedId, g().view]) !== snap; }
       };
     },

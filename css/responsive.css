@@ -23,26 +23,35 @@
 
 /* ---------- print: the learner's project page (like the template) ---------- */
 @media print{
-  @page{size:A4 portrait;margin:12mm}
+  /* margin 0 stops the browser printing the page link, title and date */
+  @page{size:A4 portrait;margin:0}
   html,body{background:#fff!important;overflow:visible;height:auto}
   #viewport,.tooltip,.rotate-msg,.splash{display:none!important}
   .print-area{display:block!important}
-  .pp{padding:8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pp{padding:0 12mm;min-height:297mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pp__pics{grid-template-columns:3fr 2fr}
+  .pp--poster .pp__top{margin:0 -12mm 5mm}
 
-  .pp__top img{height:14mm}
+  .pp__logo img{height:12mm}
+  .print-pad thead td,.print-pad tfoot td{height:12mm}
+  .pp__logo{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pp__box{margin-bottom:4mm}
   .pp__box h1{font-size:20pt;margin:0 0 4mm}
   .pp__box h2{font-size:14pt;margin:0 0 3mm}
   .pp__img svg{width:100%;height:auto}
   .pp__box ul{margin:0 0 3mm;padding-left:6mm;font-size:11pt;line-height:1.45}
   .pp__box p{font-size:11pt;line-height:1.45}
-  @page cert{size:A4 landscape;margin:10mm}
-  .cert--print{page:cert;border:3px solid #410099;border-radius:4mm;padding:4mm;height:180mm;box-shadow:none;animation:none}
-  .cert--print .cert__inner{height:100%;gap:3mm}
+  @page cert{size:A4 landscape;margin:0}
+  .cert--print{page:cert;border:3px solid #410099;border-radius:4mm;padding:4mm;margin:10mm;height:188mm;box-shadow:none;animation:none}
+  .cert--print .cert__inner{height:100%;gap:4mm;padding:6mm 14mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cert--print .cert__name-print{min-width:55%;text-align:center}
+  .cert--print .cert__meta b{font-size:13pt}
+  .cert--print .cert__xp{width:30mm;height:30mm;gap:.6mm}
+  .cert--print .cert__xp b{font-size:22pt}
+  .cert--print .cert__xp span{font-size:7pt;letter-spacing:.03em}
   .cert--print .cert__logo{height:16mm}
-  .cert--print .cert__kicker{font-size:30pt}
-  .cert--print .cert__title{font-size:24pt}
+  .cert--print .cert__kicker{font-size:24pt}
+  .cert--print .cert__title{font-size:28pt}
   .cert--print .cert__small{font-size:13pt}
   .cert--print .cert__skills li{font-size:11pt}
   .cert--print .cert__xp{-webkit-print-color-adjust:exact;print-color-adjust:exact}

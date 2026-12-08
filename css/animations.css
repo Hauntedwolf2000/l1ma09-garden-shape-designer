@@ -39,3 +39,14 @@ g.pop-in{transform-box:fill-box;transform-origin:center}
 @keyframes pipBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012,1.018)}}
 @keyframes stepPulse{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.45);opacity:0}}
 @keyframes pipLine{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* hint hand acting out a drag: press on the item, carry it, let go on the target */
+@keyframes handDrag{
+  0%{transform:translate(-50%,-6px);opacity:0}
+  10%{transform:translate(-50%,-6px);opacity:1}
+  22%{transform:translate(-50%,2px) scale(.9);opacity:1}
+  72%{transform:translate(calc(-50% + var(--dx)),calc(2px + var(--dy))) scale(.9);opacity:1}
+  84%{transform:translate(calc(-50% + var(--dx)),calc(-6px + var(--dy)));opacity:1}
+  100%{transform:translate(calc(-50% + var(--dx)),calc(-6px + var(--dy)));opacity:0}
+}
+@keyframes handGhost{0%,18%{opacity:0;transform:scale(.6)}24%,74%{opacity:.9;transform:scale(1)}86%,100%{opacity:0;transform:scale(1.4)}}

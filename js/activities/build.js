@@ -190,14 +190,18 @@
       if (selected) return 'Now tap the dashed outline where your ' + App.FACTS[selected].name.toLowerCase() + ' fits.';
       return st.name + ': which 3D solid makes the ' + next.label.toLowerCase() + '? Drag it from the tray.';
     },
-    pointer: function () {
+    pointer: function (level) {
       var snap = JSON.stringify([d().index, d().filled, selected]);
+      var nextSlot = function () { var st = S(); return st.slots.filter(function (sl) { return !filled(st.id, sl.id); })[0]; };
       return {
         find: function () {
           var st = S(), next = st.slots.filter(function (sl) { return !filled(st.id, sl.id); })[0];
           if (!next) return d().index < STRUCTS.length - 1 ? App.$next() : App.$next();
-          return selected ? el.querySelector('[data-drop="' + next.id + '"]') : el.querySelector('.build__tray');
+          if (selected) return el.querySelector('[data-drop="' + next.id + '"]');
+          /* last hint: carry the right solid; earlier hints show the gesture from the tray */
+          return level >= 2 ? el.querySelector('.token[data-solid="' + next.solid + '"]') : el.querySelector('.build__tray-title');
         },
+        to: function () { var n = nextSlot(); return n && !selected ? el.querySelector('[data-drop="' + n.id + '"]') : null; },
         done: function () { return JSON.stringify([d().index, d().filled, selected]) !== snap; }
       };
     },
@@ -212,7 +216,7 @@
     },
     hints: function () {
       var st = S(), next = st.slots.filter(function (sl) { return !filled(st.id, sl.id); })[0];
-      if (!next) return ['Open the next structure with the button under the picture.'];
+      if (!next) return ['Press Next structure at the bottom right to rebuild another building.'];
       return ['Study the outline: round or flat-sided? Does it end in a point?', CLUE[next.solid],
               'Builders use solids: towers are often round, roofs pointed, rooms box-shaped.'];
     }

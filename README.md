@@ -73,10 +73,11 @@ It is shown in the chosen presentation style.
 ## Guidance, hints and feedback
 - **Next-action line**: the task bar under the title always says the one next thing to do (for example "Step 2 of 3: tap every edge of the cone. Then choose Vertices."). It updates after every action and flashes briefly when it changes. Each stage computes it from its live state (`guide()` in each activity).
 - **Pointing-hand hint**: the Hint button opens a short hint in the footer and shows a bouncing 👆 on the exact control or spot to use next: a card, a box, a face on the 3D solid, a move button, an empty building slot, a garden tool or a report field. Each stage gives the target through `pointer()`, and the hand follows it when the solid turns or the window resizes.
+- **Drag demonstrations**: where a task is drag-and-drop (Sort, Build It, adding garden elements), the hint hand presses on the item and carries it to where it goes, so the drag gesture is shown, not only the tap. In Sort and Build It the first hints show the gesture only; the last hint carries the right item to the right place. Pictures, logos and links can no longer be dragged by the browser itself, and only real drag items show a grab cursor.
 - **Automatic dismissal**: once the learner does what the hint points at, the footer hint and the hand close on their own and the progress bar returns. X still closes it by hand.
 - **Guided garden**: the garden walks through numbered steps (add each element, make the L-shaped seat, use a flip, a turn and a slide, submit). For the L-seat it searches for a free spot the bench can actually slide to, so the guidance never points at a blocked square.
 - **MISSION PASSED**: finishing any stage for the first time shows a full-width "MISSION PASSED" banner with the stage name and the XP earned in that stage (for example "+100 XP"). It fades after about 3 seconds or on a tap. With reduced motion it appears without animation.
-- **Pip, the voice-over guide**: a half-body character image generated with Codex image generation (`Assets/Images/Characters/pip-half.png`). Pip rises from the bottom of the workspace, just above the footer; the shade covers only the top bar and workspace, so the footer is never overlapped. Each line is spoken aloud with the browser's built-in speech (Web Speech API), with a caption bubble. Pip explains the project on the intro (5 short lines, which replace the old text boxes) and introduces each stage in one line, once per learner. Next / Got it, the replay icon, Esc or the **Skip ▸▸** button (bottom-right) control it. If the browser blocks audio until the first tap, a "Tap to listen" button appears. With sound off or no voice, the captions move on by themselves. No audio files are downloaded and nothing is sent anywhere. The top-bar "Hear Pip again" button was removed.
+- **Pip, the voice-over guide**: a half-body character image generated with Codex image generation (`Assets/Images/Characters/pip-half.png`). Pip rises from the bottom of the workspace, just above the footer; the shade covers only the top bar and workspace, so the footer is never overlapped. Each line is spoken aloud with the browser's built-in speech (Web Speech API), with a caption bubble. Pip explains the project on the intro (5 short lines, which replace the old text boxes) and introduces each stage in one line, once per learner. Next / Got it, the replay icon, Esc or the **▸▸** button (bottom-right, icon only) control it. If the browser blocks audio until the first tap, a "Tap to listen" button appears. With sound off or no voice, the captions move on by themselves. No audio files are downloaded and nothing is sent anywhere. The top-bar "Hear Pip again" button was removed.
 - **No stale instructions**: the task line never refers to Pip after Pip leaves (the intro line is now "Press Start to begin your garden project."), and no hint refers to tapping the progress bar.
 - **Correct answer after 3 wrong tries**: on every checked task, the third wrong try shows the answer (`App.Assess.REVEAL_AFTER = 3`), and that item earns no XP. The second wrong try warns "One more try, then I will show you".
   - Sort: the shape moves itself into the right box.
@@ -111,7 +112,18 @@ One size per role, set as CSS variables in `style.css` and used everywhere (the 
 | small | 14 | Nunito | Labels, chips, secondary text |
 | caption | 12 | Nunito 700 | Progress labels, tags, fine print |
 
-Headings use Baloo 2; buttons, body text and labels use Nunito.
+Headings use Baloo 2; body text and labels use Nunito.
+
+### Text roles (font and colour per kind of text)
+| Role | Font | Colour | Examples |
+|---|---|---|---|
+| Title | Baloo 2 | purple | Top-bar title, card and bin headings |
+| Question | Baloo 2 + orange "?" badge | teal | Design decisions, Move Lab "Name it", report field questions |
+| Instruction | Nunito 800 + orange dot | dark ink | Task line under the title |
+| CTA | Baloo 2 on a button | white on purple / ink on orange | Next, Back, Print certificate |
+| Feedback | Nunito 800 | green (right) / red (try again) | Feedback chip, report card messages |
+| Hint | Nunito 700 italic | brown on yellow | Footer hint text |
+| Label | Nunito 800 capitals | grey-purple | Tray, palette and tool group labels, certificate field names |
 
 ## Simulation-to-instruction ratio
 Estimated from expected engagement time for a first run (about 30–35 minutes):
@@ -222,6 +234,10 @@ Current Chrome, Edge, Firefox and Safari on desktops, laptops, tablets and class
   - Move Lab turn and flip puzzles were checked for every tile (turns needed: L 2, S 1, P 2; flips needed: 1).
   - One full path (Butterfly Garden, triangle bed, fountain, S-tile, water tower, facing benches, lamps, blueprint) was played through to the certificate and project page. Poster and brochure styles were also checked.
 
+- Feedback round (Mission delay, drag hints, text roles, certificate):
+  - Finishing Sort: Next was disabled straight after MISSION PASSED (a click 0.3 s later did nothing) and became active after 2 s.
+  - Sort hint: the hand carried card 1 toward the boxes; on the last hint it carried the sphere into the 3D box. Build It: the last hint carried the cylinder to the tower outline.
+  - Certificate and project page printed to PDF with Edge: no page link, title or date printed at the edges; no "Design path" text; the certificate fits one A4 landscape page in three bands (header, name, skills and footer); the logo keeps its purple and orange on every project-page theme (it sits on a white chip).
 - Voice-over and reveal round:
   - Pip slides in with the dark shade on the intro. Before any tap, "Tap to listen" shows; after a tap the speech played and Pip's mouth moved while talking. Esc closed Pip, and the brief screen then played its own one-line narration once.
   - The intro now has only the title, the art and one Start button (in the footer).

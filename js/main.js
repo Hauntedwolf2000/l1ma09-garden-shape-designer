@@ -59,6 +59,8 @@
     window.addEventListener('orientationchange', fit);
     App.Progress.init();
     App.Hints.init();
+    // stop the browser's own drag of pictures and links (it is not part of any task)
+    document.addEventListener('dragstart', function (e) { e.preventDefault(); });
     App.Nav.init();
     App.Narrator.init();
     var s = App.State.get();

@@ -51,7 +51,7 @@
     root.innerHTML =
       '<div class="narrator__shade"></div>' +
       '<div class="narrator__pip">' + PIP + '</div>' +
-      '<button type="button" class="narrator__skip" aria-label="Skip the voice-over">Skip ' + SKIP_ICO + '</button>' +
+      '<button type="button" class="narrator__skip" aria-label="Skip the voice-over" title="Skip">' + SKIP_ICO + '</button>' +
       '<div class="narrator__bubble" role="dialog" aria-modal="true" aria-label="Pip says">' +
         '<p class="narrator__name">Pip</p>' +
         '<p class="narrator__text" aria-live="polite"></p>' +
