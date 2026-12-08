@@ -154,7 +154,7 @@ Output/
 ├── index.html
 ├── README.md
 ├── css/  style.css · components.css · animations.css · responsive.css
-├── js/   main.js · simulation.js · path.js · narrator.js · garden3d.js · navigation.js · progress.js · hints.js · assessment.js · state.js
+├── js/   main.js · simulation.js · path.js · narration.js (Pip's lines) · narrator.js (player) · garden3d.js · navigation.js · progress.js · hints.js · assessment.js · state.js
 │   └── activities/  intro.js · decide.js · sort.js · lab.js · moves.js · build.js · garden.js · report.js · done.js
 │   ├── vendor/  three.min.js (three.js r147, MIT, see three.LICENSE.txt)
 └── Assets/
