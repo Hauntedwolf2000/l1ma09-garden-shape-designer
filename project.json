@@ -9,7 +9,7 @@
  "guideName": "Pip",
  "narration": "narration.js",
  "voiceover": {
-  "voice": "",
+  "voice": "vs:450569a1",
   "clips": "vo/<clip id>.mp3 (made with VO Studio); a line with no clip uses the browser voice"
  }
 }

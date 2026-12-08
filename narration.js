@@ -12,10 +12,11 @@
   'use strict';
   var NARRATION = window.NARRATION = {
     intro1: "Hi, I’m Pip, your design partner!",
-    intro2: "Three clients each have a problem that only a well-designed garden can solve. You will pick one and become its designer.",
-    intro3: "On the way, you will make seven design decisions, sort shapes, test solids, move tiles and build a landmark. Then you will lay out your own garden.",
-    intro4: "You will learn how 2D and 3D shapes differ, how slides, turns and flips move a shape, and how solids make real buildings.",
-    intro5: "No two designers end up with the same project. Press Start when you are ready!",
+    intro2: "Your objective: become a garden designer who uses shapes and moves to solve a real problem.",
+    intro3: "What will you solve? Three clients each have a problem that only a well-designed garden can fix. You will pick one and design the garden that fixes it.",
+    intro4: "On this journey you will make seven design decisions, sort shapes, test solids, move tiles and rebuild buildings. Then you will lay out your own garden.",
+    intro5: "What will you learn? How flat 2D shapes differ from solid 3D shapes, how slides, turns and flips move a shape, and how real buildings are made of solids.",
+    intro6: "Every choice changes your project, so no two gardens are the same. Press Start when you are ready!",
     n_brief: "Meet your three clients. Read each problem, then pick the one you most want to solve.",
     n_sort: "First, a choice about your flower bed. Then sort ten shapes: flat ones in one box, solid ones in the other.",
     n_lab: "Welcome to the Shape Lab. Choose your centrepiece, then turn each solid to find every face, edge and corner.",
@@ -26,7 +27,7 @@
     n_done: "You did it! Your certificate shows all the XP you earned. Open My project to see the solution only your choices could create."
   };
   var SCREENS = {
-    intro: ['intro1', 'intro2', 'intro3', 'intro4', 'intro5'],
+    intro: ['intro1', 'intro2', 'intro3', 'intro4', 'intro5', 'intro6'],
     brief: ['n_brief'],
     sort: ['n_sort'],
     lab: ['n_lab'],

@@ -1,0 +1,145 @@
+{
+ "intro1": {
+  "hash": "648b00a9bd62",
+  "md5": "446ff600066ada91d85c8ea77bff357f",
+  "at": "2026-12-08T08:00:32.207Z",
+  "provider": "voicestudio",
+  "engine": "voxcpm2",
+  "accuracy": 1,
+  "heard": "Hi, I'm Pip, your design partner.",
+  "note": "",
+  "settings": ""
+ },
+ "intro2": {
+  "hash": "2a1e1203de26",
+  "md5": "0dc5feb112fa7f6f360e537a8ac45484",
+  "at": "2026-12-08T08:00:53.739Z",
+  "provider": "voicestudio",
+  "engine": "voxcpm2",
+  "accuracy": 1,
+  "heard": "Three clients each have a problem that only a well-designed garden can solve. You will pick one and become its designer.",
+  "note": "",
+  "settings": ""
+ },
+ "intro3": {
+  "hash": "0b997a2a3b8e",
+  "md5": "ba179db45b3eca412b5f9bc2a07a9618",
+  "at": "2026-12-08T08:01:14.871Z",
+  "provider": "voicestudio",
+  "engine": "voxcpm2",
+  "accuracy": 1,
+  "heard": "On the way, you will make 7 design decisions, sort shapes, test solids, move tiles and build a landmark. Then you will lay out your own garden.",
+  "note": "",
+  "settings": ""
+ },
+ "intro4": {
+  "hash": "3f4fe5c8b189",
+  "md5": "3bb1ee019a05583f7f091e5da7d3c4bb",
+  "at": "2026-12-08T08:01:33.327Z",
+  "provider": "voicestudio",
+  "engine": "voxcpm2",
+  "accuracy": 1,
+  "heard": "You will learn how 2D and 3D shapes differ, how slides, turns and flips move a shape and how solids make real buildings.",
+  "note": "",
+  "settings": ""
+ },
+ "intro5": {
+  "hash": "aef0da092d70",
+  "md5": "8c384d331c741b7f87601cd1fc6fc662",
+  "at": "2026-12-08T08:01:45.217Z",
+  "provider": "voicestudio",
+  "engine": "voxcpm2",
+  "accuracy": 1,
+  "heard": "No two designers end up with the same project. Press Start when you are ready.",
+  "note": "",
+  "settings": ""
+ },
+ "n_brief": {
+  "hash": "0fde09bbbe38",
+  "md5": "26e5c82e48104c7c72a37ad976845ae5",
+  "at": "2026-12-08T08:01:59.061Z",
+  "provider": "voicestudio",
+  "engine": "voxcpm2",
+  "accuracy": 1,
+  "heard": "Meet your three clients, read each problem, then pick the one you most want to solve.",
+  "note": "",
+  "settings": ""
+ },
+ "n_sort": {
+  "hash": "349d11939ffd",
+  "md5": "0d6734af2eaf3057470f0b931d3acffb",
+  "at": "2026-12-08T08:02:17.897Z",
+  "provider": "voicestudio",
+  "engine": "voxcpm2",
+  "accuracy": 1,
+  "heard": "First, a choice about your flower bed. Then sort 10 shapes, flat ones in one box, solid ones in the other.",
+  "note": "",
+  "settings": ""
+ },
+ "n_lab": {
+  "hash": "fe1ff8533bee",
+  "md5": "7aa03966fcf7310c602c952d5dc0691e",
+  "at": "2026-12-08T08:02:34.270Z",
+  "provider": "voicestudio",
+  "engine": "voxcpm2",
+  "accuracy": 0.947,
+  "heard": "Welcome to the Shape Lab. Choose your centerpiece, then turn each solid to find every face, edge and corner.",
+  "note": "",
+  "settings": ""
+ },
+ "n_moves": {
+  "hash": "42342f561d16",
+  "md5": "91b1d8eccfff326da701d23c421c1d1a",
+  "at": "2026-12-08T08:02:54.629Z",
+  "provider": "voicestudio",
+  "engine": "voxcpm2",
+  "accuracy": 1,
+  "heard": "Time to move tiles, slide, turn and flip your tile onto its outline. Then look at some pictures and name the move that made each change.",
+  "note": "",
+  "settings": ""
+ },
+ "n_build": {
+  "hash": "31667d63f823",
+  "md5": "8f2f7338db6514eb6e95703e086bf462",
+  "at": "2026-12-08T08:03:09.098Z",
+  "provider": "voicestudio",
+  "engine": "voxcpm2",
+  "accuracy": 1,
+  "heard": "Real buildings are made of solids. Pick your landmark, then rebuild each structure with the right 3D shapes.",
+  "note": "",
+  "settings": ""
+ },
+ "n_garden": {
+  "hash": "a2d104701c7f",
+  "md5": "fcd93fad135f3e66a82718e61fb390af",
+  "at": "2026-12-08T08:03:31.917Z",
+  "provider": "voicestudio",
+  "engine": "voxcpm2",
+  "accuracy": 0.97,
+  "heard": "Now, build your garden in 3D. Choose the seating and a finishing touch. Then place every piece your client asked for. Flat 2D shapes lie on the lawn. Solid stand-up.",
+  "note": "",
+  "settings": ""
+ },
+ "n_report": {
+  "hash": "cb254565a479",
+  "md5": "8652c2de007a7b10305f8cc354591d11",
+  "at": "2026-12-08T08:03:53.049Z",
+  "provider": "voicestudio",
+  "engine": "voxcpm2",
+  "accuracy": 1,
+  "heard": "Last step, describe the shapes in your garden, flat or solid, how many sides, faces, edges and corners.",
+  "note": "",
+  "settings": ""
+ },
+ "n_done": {
+  "hash": "b41f3680076b",
+  "md5": "77ef87fd1aabcee8d349e8a2a9fdc5d6",
+  "at": "2026-12-08T08:04:11.064Z",
+  "provider": "voicestudio",
+  "engine": "voxcpm2",
+  "accuracy": 1,
+  "heard": "You did it. Your certificate shows all the XP you earned. Open My Project to see the solution only your choices could create.",
+  "note": "",
+  "settings": ""
+ }
+}
