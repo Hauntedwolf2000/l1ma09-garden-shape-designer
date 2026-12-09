@@ -11,7 +11,7 @@
   function freshData() {
     return {
       sort: { placed: {}, tries: {} },              // shapeId -> bin, wrong tries per shape
-      lab: { shapes: {}, current: 'cube', mode: 'faces' }, // per-solid found parts + done flag
+      lab: { order: null, opts: {}, index: 0, solved: {}, tries: {} }, // Spot the Solid rounds
       moves: { index: 0, solved: {}, poses: {} },    // puzzle progress
       build: { index: 0, filled: {}, tries: {} },    // structure slots filled
       garden: { items: [], counts: { slide: 0, turn: 0, flip: 0 }, log: [], uid: 1, view: '3d', submitted: false },

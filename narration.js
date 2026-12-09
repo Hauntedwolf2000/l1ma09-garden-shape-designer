@@ -18,7 +18,7 @@
     intro5: "No two designers end up with the same project. Press Start when you are ready!",
     n_brief: "Meet your three clients. Read each problem, then pick the one you most want to solve.",
     n_sort: "First, a choice about your flower bed. Then sort ten shapes: flat ones in one box, solid ones in the other.",
-    n_lab: "Welcome to the Shape Lab. Choose your centrepiece, then turn each solid to find every face, edge and corner.",
+    n_lab: "Welcome to the Shape Lab. Read each clue about faces, edges or corners, then tap the one solid that matches.",
     n_moves: "Time to move tiles! Slide, turn and flip your tile onto its outline. Then look at some pictures and name the move that made each change.",
     n_build: "Real buildings are made of solids. Pick your landmark, then rebuild each structure with the right 3D shapes.",
     n_garden: "Now build your garden in 3D! Choose the seating and a finishing touch, then place every piece your client asked for. Flat 2D shapes lie on the lawn; solids stand up.",

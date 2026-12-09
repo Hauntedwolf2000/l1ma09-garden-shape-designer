@@ -97,21 +97,27 @@
       var sel = w === 'dim' ? '.dimpick' : w === 'curvedSurface' ? '.yesno' : '.stepper.is-bad';
       return { text: 'Fix the red ' + App.FACTS[bad.shape].name.toLowerCase() + ' card, then press Check report again.', target: card(bad.shape, sel) };
     }
-    for (var i = 0; i < list.length; i++) {
+    var nFilled = list.filter(function (r) { return filled(r.shape); }).length;
+    for (var i = 0; i < list.length && nFilled < need(); i++) {
+      if (filled(list[i].shape)) continue;
       var k = list[i].shape, a = ans(k), nm = App.FACTS[k].name.toLowerCase();
       if (!a.dim) return { text: 'Card ' + (i + 1) + ' of ' + list.length + ': is the ' + nm + ' flat (2D) or solid (3D)?', target: card(k, '.dimpick') };
       if (a.dim === 3 && a.curvedSurface == null) return { text: 'Card ' + (i + 1) + ' of ' + list.length + ': does the ' + nm + ' have a curved surface?', target: card(k, '.yesno') };
     }
-    return { text: 'Set the numbers on each card with + and −, then press Check report.', target: function () { return App.$next(); } };
+    return { text: 'Set the numbers on your cards with + and −, then press Check report. Any ' + need() + ' right cards pass.', target: function () { return App.$next(); } };
   }
 
+  /* the report passes when any 3 shapes are answered correctly (or all of them if the garden has fewer) */
+  function need() { return Math.min(3, shapes().length); }
+  function filled(k) { var a = ans(k); return !!(a.dim && (a.dim === 2 || a.curvedSurface != null)); }
+  function okCount() { return shapes().filter(function (r) { return results[r.shape] && results[r.shape].ok; }).length; }
   function ready() {
     var list = shapes();
-    return list.length > 0 && list.every(function (r) { var a = ans(r.shape); return a.dim && (a.dim === 2 || a.curvedSurface != null); });
+    return list.length > 0 && list.filter(function (r) { return filled(r.shape); }).length >= need();
   }
 
   function check() {
-    var list = shapes(), data = d(), allOk = true;
+    var list = shapes().filter(function (r) { return filled(r.shape); }), data = d(), allOk = true;
     App.Assess.attempt('report');
     data.tries = (data.tries || 0) + 1;
     list.forEach(function (row) {
@@ -123,7 +129,7 @@
     data.checked = true;
     App.State.save();
     paint();
-    if (allOk) {
+    if (okCount() >= need()) {
       App.Sound.play('ok');
       ctx.feedback('');
       App.Assess.complete('report');
@@ -145,8 +151,8 @@
       App.Assess.complete('report');
     } else {
       App.Sound.play('bad');
-      var n = list.filter(function (row) { return !results[row.shape].ok; }).length;
-      ctx.feedback(n + ' card' + (n > 1 ? 's need' : ' needs') + ' another look. Read the tip on each red card.', 'bad');
+      var left = need() - okCount();
+      ctx.feedback('Get ' + left + ' more card' + (left > 1 ? 's' : '') + ' right to pass. Read the tip on each red card.', 'bad');
     }
     ctx.refresh();
   }
@@ -155,7 +161,7 @@
     mount: function (root, c) {
       el = root; ctx = c; results = {};
       // a completed report shows every card as correct
-      if (App.State.get().completed.report) shapes().forEach(function (row) { results[row.shape] = App.Assess.reportCheck(row.shape, ans(row.shape)); });
+      if (App.State.get().completed.report) shapes().forEach(function (row) { if (filled(row.shape)) results[row.shape] = App.Assess.reportCheck(row.shape, ans(row.shape)); });
       el.innerHTML =
         '<div class="report">' +
           '<aside class="report__left">' +
@@ -171,9 +177,8 @@
       return { label: 'Check report', enabled: ready(), action: check };
     },
     progress: function () {
-      var list = shapes();
-      if (!list.length) return 0;
-      return list.filter(function (r) { return results[r.shape] && results[r.shape].ok; }).length / list.length;
+      if (!shapes().length) return 0;
+      return Math.min(1, okCount() / need());
     },
     guide: function () { return rstep().text; },
     pointer: function () {

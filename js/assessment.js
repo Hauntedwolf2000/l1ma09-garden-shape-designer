@@ -32,21 +32,11 @@
     sortDone: function (d, items) { return items.every(function (k) { return d.placed[k]; }); },
 
     /* ---------- Stage 2: Shape Lab ---------- */
-    labCompare: function (totals, found) {
-      var flat = found.faces.filter(function (p) { return p !== 'curved'; }).length;
-      var curved = found.faces.indexOf('curved') >= 0 ? 1 : 0;
-      return {
-        faces: flat === totals.faces && curved === totals.curved,
-        edges: found.edges.length === totals.edges,
-        vertices: found.vertices.length === totals.vertices
-      };
-    },
     LAB_REQUIRED: 5,
     REVEAL_AFTER: 3,   // wrong tries before the correct answer is shown
     labDone: function (d) {
-      var done = Object.keys(d.shapes).filter(function (k) { return d.shapes[k].done; });
-      var curved = done.some(function (k) { return F()[k].curved > 0; });
-      return { count: done.length, curved: curved, ok: done.length >= this.LAB_REQUIRED && curved };
+      var n = Object.keys(d.solved || {}).length;
+      return { count: n, curved: true, ok: n >= this.LAB_REQUIRED };
     },
 
     /* ---------- Stage 3: Move Lab ---------- */
