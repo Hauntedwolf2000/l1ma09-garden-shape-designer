@@ -45,11 +45,11 @@
         { key: 'S', title: 'S-tile', text: '4 squares in a zig-zag. A half turn looks the same!' },
         { key: 'P', title: 'P-tile', text: '5 squares shaped like a P. Its flip is a backwards P.' }
       ] },
-    { key: 'landmark', stage: 'build', ask: 'Which landmark will stand beside your garden?',
+    { key: 'landmark', stage: 'build', ask: 'Which castle will you build to stand beside your garden?',
       options: [
-        { key: 0, title: 'Lighthouse', text: 'Cylinder tower, cone roof, cuboid base.' },
-        { key: 1, title: 'City museum', text: 'Two cuboid wings and a pyramid entrance.' },
-        { key: 2, title: 'Water tower', text: 'Sphere tank on a cylinder, on a cube base.' }
+        { key: 0, title: 'Sandstone fort', text: 'Warm sand walls, round towers and red pointed roofs.' },
+        { key: 1, title: 'Grey stone castle', text: 'Cool grey walls with blue pointed roofs.' },
+        { key: 2, title: 'Red-brick keep', text: 'Red-brick walls with dark pointed roofs.' }
       ] },
     { key: 'seat', stage: 'garden', ask: 'How will people sit in your garden?',
       options: [

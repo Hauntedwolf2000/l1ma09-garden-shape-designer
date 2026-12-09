@@ -32,7 +32,7 @@
     sortDone: function (d, items) { return items.every(function (k) { return d.placed[k]; }); },
 
     /* ---------- Stage 2: Shape Lab ---------- */
-    LAB_REQUIRED: 5,
+    LAB_REQUIRED: 4,
     REVEAL_AFTER: 3,   // wrong tries before the correct answer is shown
     labDone: function (d) {
       var n = Object.keys(d.solved || {}).length;

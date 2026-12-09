@@ -1,133 +1,212 @@
-/* Stage 2 – Shape Lab: Spot the Solid.
-   Each round gives one clue about faces, edges or vertices and four solids.
-   Exactly one solid fits the clue: the learner taps it. Rounds are picked and
-   shuffled per learner (seeded), so every learner gets their own set.
-   Five rounds, three wrong taps on a round reveal the answer. */
+/* Stage 2 – Shape Lab: count by touching the real parts of a 3D solid.
+   Four different solids per learner (seeded), ONE question each: how many
+   vertices, edges or flat faces does it have? The learner turns the solid and
+   taps EVERY such part right on the 3D model, then presses Check my count.
+   Parts hidden at the back must be turned into view. After 3 wrong checks the
+   parts are all marked. */
 (function () {
   'use strict';
   var App = window.App;
-  var ROUNDS = [
-    { k: 'edges', q: 'Tap the solid with exactly 2 edges.', a: 'cylinder', o: ['cylinder', 'cube', 'pyramid', 'sphere'] },
-    { k: 'vertices', q: 'Tap the solid with no edges and no vertices.', a: 'sphere', o: ['sphere', 'cube', 'cone', 'cylinder'] },
-    { k: 'vertices', q: 'Tap the solid with 5 vertices (corners).', a: 'pyramid', o: ['pyramid', 'cube', 'tripyramid', 'cone'] },
-    { k: 'faces', q: 'Tap the solid with exactly 4 flat faces.', a: 'tripyramid', o: ['tripyramid', 'cube', 'cylinder', 'pyramid'] },
-    { k: 'edges', q: 'Tap the solid with 12 edges.', a: 'cuboid', o: ['cuboid', 'cone', 'sphere', 'tripyramid'] },
-    { k: 'vertices', q: 'Tap the solid with exactly 1 vertex (a pointed tip).', a: 'cone', o: ['cone', 'cube', 'cylinder', 'tripyramid'] },
-    { k: 'edges', q: 'Tap the solid with 8 edges.', a: 'pyramid', o: ['pyramid', 'cylinder', 'cone', 'sphere'] },
-    { k: 'faces', q: 'Tap the solid with 6 flat faces.', a: 'cube', o: ['cube', 'cylinder', 'cone', 'tripyramid'] }
+  var TOTAL = 4;
+  var POOL = [
+    { k: 'cube', m: 'vertices' }, { k: 'cuboid', m: 'edges' }, { k: 'pyramid', m: 'faces' }, { k: 'tripyramid', m: 'vertices' },
+    { k: 'cube', m: 'faces' }, { k: 'cuboid', m: 'vertices' }, { k: 'pyramid', m: 'edges' }, { k: 'tripyramid', m: 'edges' },
+    { k: 'cone', m: 'vertices' }, { k: 'cuboid', m: 'faces' }, { k: 'tripyramid', m: 'faces' }
   ];
-  var TOTAL = 5;
-  var KIND = { faces: 'Faces', edges: 'Edges', vertices: 'Vertices' };
-  var el, ctx, views = [], raf = 0, mode = 'faces';
-  var EMPTY = { faces: [], edges: [], vertices: [] };
-  function stopLoop() { cancelAnimationFrame(raf); views = []; }
+  var MODE = {
+    vertices: { word: 'vertex', plural: 'vertices', def: 'A vertex is a corner, a point where edges meet.', tip: 'Tap each dark corner dot.' },
+    edges: { word: 'edge', plural: 'edges', def: 'An edge is the line where two faces meet.', tip: 'Tap right on each line of the solid.' },
+    faces: { word: 'flat face', plural: 'flat faces', def: 'A flat face is a flat side of a solid.', tip: 'Tap in the middle of each flat side.' }
+  };
+  var el, ctx, viewer, canvas, raf = 0, hover = false, dragging = false, busy = false;
+
+  function d() { return App.State.data('lab'); }
+  function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; }
+  /* four different solids, every kind of question at least once */
+  function setup() {
+    var x = d();
+    if (x.order && x.order.length === TOTAL && x.order[0].m) return;
+    var r = rng(App.State.get().seed || 1), a = POOL.slice(), i, j, t, pick = [];
+    for (i = a.length - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; }
+    var used = function (k) { return pick.some(function (p) { return p.k === k; }); };
+    ['faces', 'edges', 'vertices'].forEach(function (m) { var c = a.filter(function (p) { return p.m === m && !used(p.k); })[0]; if (c) pick.push(c); });
+    a.forEach(function (p) { if (pick.length < TOTAL && !used(p.k)) pick.push(p); });
+    for (i = pick.length - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); t = pick[i]; pick[i] = pick[j]; pick[j] = t; }
+    x.order = pick; x.index = 0; x.found = { edges: [], vertices: [], faces: [] }; x.solved = {}; x.tries = {};
+    App.State.save();
+  }
+  function round() { var x = d(); return x.index < TOTAL ? x.order[x.index] : null; }
+  function name(k) { return App.FACTS[k].name; }
+  function found() { var x = d(); return { faces: x.found.faces || [], edges: x.found.edges, vertices: x.found.vertices }; }
+  function list() { var x = d(), r = round(); if (!x.found[r.m]) x.found[r.m] = []; return x.found[r.m]; }
+  function total() { var r = round(); return r.m === 'faces' ? viewer.totals().faces : viewer.totals()[r.m]; }
+
   function loop() {
-    views.forEach(function (w) { if (!w.drag) w.v.ry += .012; w.v.render(EMPTY, mode); });
+    var r = round();
+    if (viewer && !dragging && !hover && !(App.Hints && App.Hints.isOpen())) viewer.ry += .008;
+    if (viewer && r) viewer.render(found(), r.m);
     raf = requestAnimationFrame(loop);
   }
 
-  function d() { return App.State.data('lab'); }
-  /* a repeatable shuffle from the learner's seed */
-  function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; }
-  function shuffle(list, r) { var a = list.slice(), i, j, t; for (i = a.length - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function setup() {
-    var x = d();
-    if (x.order && x.order.length === TOTAL) return;
-    var r = rng(App.State.get().seed || 1);
-    x.order = shuffle(ROUNDS.map(function (_, i) { return i; }), r).slice(0, TOTAL);
-    x.opts = {}; x.order.forEach(function (i) { x.opts[i] = shuffle(ROUNDS[i].o, r); });
-    x.index = 0; x.solved = {}; x.tries = {};
-    App.State.save();
-  }
-  function round() { var x = d(); return x.index < TOTAL ? ROUNDS[x.order[x.index]] : null; }
-  function facts(k) {
-    var f = App.FACTS[k], s = f.name + ': ' + f.faces + ' flat face' + (f.faces === 1 ? '' : 's');
-    if (f.curved) s += ', 1 curved surface';
-    return s + ', ' + f.edges + ' edge' + (f.edges === 1 ? '' : 's') + ', ' + f.vertices + ' vert' + (f.vertices === 1 ? 'ex' : 'ices') + '.';
-  }
-
-  function paint() {
-    stopLoop();
-    var x = d(), r = round(), dots = '';
-    for (var i = 0; i < TOTAL; i++) dots += '<i class="spot__dot' + (x.solved[i] ? ' is-ok' : i === x.index ? ' is-now' : '') + '"></i>';
+  function paintSide() {
+    var x = d(), r = round(), dots = '', i;
+    for (i = 0; i < TOTAL; i++) dots += '<i class="spot__dot' + (x.solved[i] ? ' is-ok' : i === x.index ? ' is-now' : '') + '"></i>';
     if (!r) {
-      el.innerHTML = '<div class="spot"><div class="spot__clue"><p class="spot__kind">All solids spotted</p><h2 class="spot__q">You matched every clue.</h2><div class="spot__dots">' + dots + '</div></div></div>';
+      el.querySelector('.spot__clue').innerHTML = '<p class="spot__kind">Shape Lab</p><h2 class="spot__q">You counted the parts of all four solids.</h2><div class="spot__dots">' + dots + '</div>';
       return;
     }
-    var opts = x.opts[x.order[x.index]].map(function (k) {
-      return '<div class="spot__card" role="button" tabindex="0" data-k="' + k + '" aria-label="' + App.FACTS[k].name + '. Drag to turn, tap to choose.' + '"><canvas width="400" height="210"></canvas><span>' + App.FACTS[k].name + '</span></div>';
-    }).join('');
-    el.innerHTML = '<div class="spot">' +
-      '<div class="spot__clue"><p class="spot__kind">' + KIND[r.k] + ' &middot; round ' + (x.index + 1) + ' of ' + TOTAL + '</p><h2 class="spot__q">' + r.q + '</h2><div class="spot__dots">' + dots + '</div></div>' +
-      '<div class="spot__grid">' + opts + '</div></div>';
-    mode = r.k;
-    el.querySelectorAll('.spot__card').forEach(function (b, i) { bind3d(b, i); });
-    loop();
-  }
-  /* every card is a small 3D scene: drag to turn the solid, tap (no drag) to choose it */
-  function bind3d(card, i) {
-    var cv = card.querySelector('canvas');
-    if (cv.offsetWidth > 50 && cv.offsetHeight > 50) { cv.width = cv.offsetWidth; cv.height = cv.offsetHeight; }
-    var v = new App.Solid3D.Viewer(cv, card.dataset.k), w = { v: v, drag: false };
-    v.rx = .45; v.ry = .6 + i * 1.3; views.push(w);
-    var down = null;
-    cv.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, rx: v.rx, ry: v.ry, moved: false }; w.drag = true; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener('pointermove', function (e) {
-      if (!down) return;
-      var dx = (e.clientX - down.x) / (App.scale || 1), dy = (e.clientY - down.y) / (App.scale || 1);
-      if (Math.hypot(dx, dy) > 6) down.moved = true;
-      if (down.moved) { v.ry = down.ry + dx * .014; v.rx = Math.max(-1.45, Math.min(1.45, down.rx + dy * .014)); }
-    });
-    cv.addEventListener('pointerup', function () { var tap = down && !down.moved; down = null; w.drag = false; if (tap) pick(card.dataset.k, card); });
-    cv.addEventListener('pointercancel', function () { down = null; w.drag = false; });
-    card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(card.dataset.k, card); } });
+    var M = MODE[r.m];
+    el.querySelector('.spot__clue').innerHTML =
+      '<p class="spot__kind">' + name(r.k) + ' &middot; solid ' + (x.index + 1) + ' of ' + TOTAL + '</p>' +
+      '<h2 class="spot__q">How many <b>' + M.plural + '</b> does the ' + name(r.k).toLowerCase() + ' have?</h2>' +
+      '<p class="spot__count">Tap every one on the solid, then press Check. Marked: <b>' + list().length + '</b></p>' +
+      '<div class="spot__dots">' + dots + '</div>';
   }
 
-  function solve(r, tries, revealed) {
-    var x = d(), idx = x.index;
-    x.solved[idx] = true; x.index++;
-    if (!revealed) App.Assess.award('lab:' + idx, App.Assess.pointsFor(tries, 15));
-    App.State.save();
-    ctx.feedback((revealed ? 'Here is the answer. ' : 'Yes! ') + facts(r.a), revealed ? 'info' : 'ok');
-    App.Sound.play(revealed ? 'tap' : 'ok');
-    setTimeout(function () { if (!el || !el.isConnected) return; paint(); if (App.Assess.labDone(d()).ok) App.Assess.complete('lab'); ctx.refresh(); }, 1100);
-    if (el) el.querySelectorAll('.spot__card').forEach(function (b) { b.classList.add('is-locked'); b.classList.toggle('is-right', b.dataset.k === r.a); });
+  function startSolid() {
+    var r = round();
+    if (!r) { cancelAnimationFrame(raf); paintSide(); return; }
+    viewer.setType(r.k);
+    viewer.rx = .5; viewer.ry = .6;
+    paintSide();
   }
-  function pick(k, btn) {
-    var x = d(), r = round();
-    if (!r || btn.classList.contains('is-locked')) return;
-    App.Assess.attempt('lab');
-    var n = x.tries[x.index] || 0;
-    if (k === r.a) { solve(r, n, false); return; }
-    n++; x.tries[x.index] = n; App.State.save();
-    App.Anim.shake(btn); btn.classList.add('is-wrong', 'is-locked');
-    if (n >= App.Assess.REVEAL_AFTER) { solve(r, n, true); return; }
-    App.Sound.play('bad');
-    ctx.feedback(facts(k) + ' Not a match: try another solid.', 'bad');
+
+  function advance() {
+    var x = d();
+    x.index++; x.found = { edges: [], vertices: [], faces: [] };
+    App.State.save();
+    busy = false;
+    startSolid();
+    if (App.Assess.labDone(x).ok) App.Assess.complete('lab');
     ctx.refresh();
   }
 
+  function roundDone(revealed) {
+    var x = d(), r = round(), M = MODE[r.m], n = x.tries[x.index] || 0, t = App.FACTS[r.k][r.m];
+    if (!revealed) App.Assess.award('lab:' + x.index, App.Assess.pointsFor(n, 12));
+    ctx.feedback((revealed ? 'Here they all are. ' : 'Yes! ') + M.def + ' A ' + name(r.k).toLowerCase() + ' has ' + t + ' ' + (t === 1 ? M.word : M.plural) + '.', revealed ? 'info' : 'ok');
+    App.Sound.play(revealed ? 'tap' : 'ok');
+    x.solved[x.index] = true; busy = true; App.State.save(); paintSide(); ctx.refresh();
+    setTimeout(function () { if (el && el.isConnected) advance(); }, 1600);
+  }
+
+  function reveal() {
+    var x = d(), r = round(), m = viewer.model;
+    x.found[r.m] = r.m === 'edges' ? m.edgeParts.slice() : r.m === 'vertices' ? m.vertices.slice() : m.faceParts.filter(function (p) { return p !== 'curved'; });
+    App.State.save();
+    roundDone(true);
+  }
+
+  function wrong(msg) {
+    var x = d();
+    x.tries[x.index] = (x.tries[x.index] || 0) + 1; App.State.save();
+    App.Anim.shake(canvas);
+    if (x.tries[x.index] >= App.Assess.REVEAL_AFTER) { reveal(); return; }
+    App.Sound.play('bad');
+    ctx.feedback(msg, 'bad');
+    ctx.refresh();
+  }
+
+  /* tap on the solid: mark the part under the finger, tap it again to un-mark */
+  function tapAt(px, py) {
+    var r = round();
+    if (!r || busy) return;
+    var part = viewer.pick(px, py, r.m);
+    if (part != null && part !== 'curved') {
+      var l = list(), at = l.indexOf(part);
+      if (at >= 0) l.splice(at, 1); else l.push(part);
+      App.State.save(); App.Sound.play(at >= 0 ? 'move' : 'tap');
+      paintSide(); ctx.refresh();
+      return;
+    }
+    App.Sound.play('move');
+    if (r.m === 'edges' && viewer.pick(px, py, 'faces') != null) ctx.feedback('That is a flat face. An edge is a line where two faces meet.', 'info');
+    else if (r.m === 'vertices' && viewer.pick(px, py, 'faces') != null) ctx.feedback('That is a flat face. Tap a corner point.', 'info');
+  }
+
+  /* Check my count: every part marked, none twice */
+  function check() {
+    var r = round(), M = r && MODE[r.m];
+    if (!r || busy || !list().length) return;
+    var n = list().length, t = total();
+    App.Assess.attempt('lab');
+    if (n === t) { roundDone(false); return; }
+    wrong(n < t
+      ? 'You marked ' + n + '. Some ' + M.plural + ' are hiding at the back or underneath: turn the solid.'
+      : 'You marked ' + n + ', which is too many. Tap a marked one again to un-mark it.');
+  }
+
+  /* where the hand points: the next unmarked visible part, else a turn of the solid, else Check */
+  function target() {
+    var r = round();
+    if (!r || busy) return App.$next();
+    var m = viewer.model, vis = viewer.vis, S = viewer.S, i, l = list();
+    if (!vis) return null;
+    if (l.length >= total()) return App.$next();
+    if (r.m === 'edges') {
+      for (i = 0; i < m.edges.length; i++) { var e = m.edges[i]; if ((vis[e.polys[0]].front || vis[e.polys[1]].front) && l.indexOf(e.part) < 0) return { el: canvas, x: (S[e.a][0] + S[e.b][0]) / 2, y: (S[e.a][1] + S[e.b][1]) / 2 }; }
+    } else if (r.m === 'vertices') {
+      for (i = 0; i < m.vertices.length; i++) { var v = m.vertices[i]; if (viewer.vertexFront(v) && l.indexOf(v) < 0) return { el: canvas, x: S[v][0], y: S[v][1] }; }
+    } else {
+      for (i = 0; i < m.polys.length; i++) { if (vis[i].front && l.indexOf(m.polys[i].part) < 0) { var p = viewer.labelPoint('faces', m.polys[i].part); if (p) return { el: canvas, x: p[0], y: p[1] }; } }
+    }
+    return { el: canvas, x: canvas.width / 2, y: canvas.height / 2 };   // the rest are hidden: turn the solid
+  }
+
   App.Activities.lab = {
-    mount: function (root, c) { el = root; ctx = c; setup(); paint(); },
-    unmount: function () { stopLoop(); el = null; },
-    progress: function () { return Math.min(1, App.Assess.labDone(d()).count / TOTAL); },
+    mount: function (root, c) {
+      el = root; ctx = c; busy = false; setup();
+      el.innerHTML = '<div class="spot spot--3d"><div class="spot__clue"></div>' +
+        '<div class="spot__stage"><canvas class="spot__canvas" width="760" height="440" tabindex="0" aria-label="3D solid. Drag to turn it, tap a part to mark it. Press Enter to mark the nearest part."></canvas>' +
+        '<p class="spot__tip">Drag to turn the solid. Dashed lines and pale dots are at the back.</p></div></div>';
+      canvas = el.querySelector('canvas');
+      if (canvas.offsetWidth > 50 && canvas.offsetHeight > 50) { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+      viewer = new App.Solid3D.Viewer(canvas, (round() || d().order[0]).k);
+      var down = null;
+      canvas.addEventListener('pointerenter', function () { hover = true; });
+      canvas.addEventListener('pointerleave', function () { hover = false; });
+      canvas.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, rx: viewer.rx, ry: viewer.ry, moved: false }; dragging = true; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', function (e) {
+        if (!down) return;
+        var dx = (e.clientX - down.x) / (App.scale || 1), dy = (e.clientY - down.y) / (App.scale || 1);
+        if (Math.hypot(dx, dy) > 6) down.moved = true;
+        if (down.moved) { viewer.ry = down.ry + dx * .012; viewer.rx = Math.max(-1.45, Math.min(1.45, down.rx + dy * .012)); }
+      });
+      canvas.addEventListener('pointerup', function (e) {
+        var tap = down && !down.moved; down = null; dragging = false;
+        if (tap) { var rc = canvas.getBoundingClientRect(); tapAt((e.clientX - rc.left) * canvas.width / rc.width, (e.clientY - rc.top) * canvas.height / rc.height); }
+      });
+      canvas.addEventListener('pointercancel', function () { down = null; dragging = false; });
+      canvas.addEventListener('keydown', function (e) {
+        var step = .25;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); viewer.ry -= step; }
+        if (e.key === 'ArrowRight') { e.preventDefault(); viewer.ry += step; }
+        if (e.key === 'ArrowUp') { e.preventDefault(); viewer.rx = Math.max(-1.45, viewer.rx - step); }
+        if (e.key === 'ArrowDown') { e.preventDefault(); viewer.rx = Math.min(1.45, viewer.rx + step); }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var t = target(); if (t && t.el) tapAt(t.x, t.y); }
+      });
+      startSolid();
+      cancelAnimationFrame(raf); loop();
+    },
+    unmount: function () { cancelAnimationFrame(raf); viewer = null; el = null; },
+    progress: function () { return Math.min(1, Object.keys(d().solved).length / TOTAL); },
+    cta: function () { return round() ? { label: 'Check my count', enabled: !busy && list().length > 0, action: check } : null; },
     guide: function () {
       var r = round();
-      if (!r) return 'All five solids spotted. Press Next.';
-      return 'Read the clue, turn the solids to check, then tap the one that matches.';
+      if (!r) return 'All four solids done. Press Next.';
+      return 'Turn the ' + name(r.k).toLowerCase() + ', tap every ' + MODE[r.m].word + ', then press Check my count.';
     },
     pointer: function () {
-      var snap = JSON.stringify([d().index, d().tries]);
+      var x = d(), snap = JSON.stringify([x.index, x.tries, x.found]);
       return {
-        find: function () { var r = round(); return r ? el.querySelector('.spot__card[data-k="' + r.a + '"]:not(.is-locked)') : App.$next(); },
-        done: function () { return JSON.stringify([d().index, d().tries]) !== snap; }
+        find: function () { return target(); },
+        done: function () { var y = d(); return JSON.stringify([y.index, y.tries, y.found]) !== snap; }
       };
     },
     hints: function () {
-      var r = round();
-      if (!r) return ['Press Next to move shapes.'];
-      var tip = { faces: 'Count only the flat faces. A face is a flat side you could put a hand on.', edges: 'An edge is where two faces meet.', vertices: 'A vertex is a corner: a point where edges meet.' }[r.k];
-      return [tip, 'Drag a solid to turn it: dashed lines show the edges and corners at the back.'];
+      var r = round(); if (!r) return ['Press Next to move shapes.'];
+      var M = MODE[r.m];
+      return [M.def, M.tip + ' Tap a marked one again to un-mark it.', 'Drag the solid round: dashed lines and pale dots are hidden at the back, so turn it to reach them.'];
     }
   };
 })();

@@ -13,14 +13,14 @@
   var NARRATION = window.NARRATION = {
     intro1: "Hi, I’m Pip, your design partner!",
     intro2: "Three clients each have a problem that only a well-designed garden can solve. You will pick one and become its designer.",
-    intro3: "On the way, you will make seven design decisions, sort shapes, test solids, move tiles and build a landmark. Then you will lay out your own garden.",
+    intro3: "On the way, you will make seven design decisions, sort shapes, test solids, move tiles and build a castle. Then you will lay out your own garden.",
     intro4: "You will learn how 2D and 3D shapes differ, how slides, turns and flips move a shape, and how solids make real buildings.",
     intro5: "No two designers end up with the same project. Press Start when you are ready!",
     n_brief: "Meet your three clients. Read each problem, then pick the one you most want to solve.",
     n_sort: "First, a choice about your flower bed. Then sort ten shapes: flat ones in one box, solid ones in the other.",
-    n_lab: "Welcome to the Shape Lab. Each solid is in 3D: drag to turn it and look at the back, then tap the one that matches the clue.",
+    n_lab: "Welcome to the Shape Lab. Each solid asks one question: how many vertices, edges or flat faces. Turn it in 3D, tap every one, then check your count.",
     n_moves: "Time to move tiles! Slide, turn and flip your tile onto its outline. Then look at some pictures and name the move that made each change.",
-    n_build: "Real buildings are made of solids. Pick your landmark, then rebuild each structure with the right 3D shapes.",
+    n_build: "Time to build a castle! Drag the right 3D solid onto each dashed outline, from the walls and the keep up to the towers, the roofs and the beacon.",
     n_garden: "Now build your garden in 3D! Choose the seating and a finishing touch, then place every piece your client asked for. Flat 2D shapes lie on the lawn; solids stand up.",
     n_report: "Last step: describe the shapes in your garden. Flat or solid? How many sides, faces, edges and corners?",
     n_done: "You did it! Your certificate shows all the XP you earned. Open My project to see the solution only your choices could create."

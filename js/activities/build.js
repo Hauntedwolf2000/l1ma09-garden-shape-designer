@@ -12,31 +12,38 @@
     sphere: 'This part is round all over, like a ball.',
     pyramid: 'This part has triangle faces that meet at a point, on a square base.'
   };
-  var ALL = [
-    { id: 'lighthouse', name: 'Lighthouse', sky: '#cfe9ff', ground: '#e9d8a6',
-      slots: [
-        { id: 'tower', solid: 'cylinder', x: 305, y: 150, w: 120, h: 228, color: '#f4f1ea', label: 'Tower' },
-        { id: 'base', solid: 'cuboid', x: 250, y: 350, w: 240, h: 85, color: '#9aa3ac', label: 'Base' },
-        { id: 'roof', solid: 'cone', x: 288, y: 46, w: 154, h: 122, color: '#d64545', label: 'Roof' }
-      ] },
-    { id: 'museum', name: 'City museum', sky: '#ffe9d1', ground: '#d7ccc8',
-      slots: [
-        { id: 'wingL', solid: 'cuboid', x: 50, y: 262, w: 240, h: 173, color: '#e8d5b5', label: 'Left wing' },
-        { id: 'wingR', solid: 'cuboid', x: 450, y: 262, w: 240, h: 173, color: '#e8d5b5', label: 'Right wing' },
-        { id: 'entry', solid: 'pyramid', x: 255, y: 160, w: 230, h: 275, color: '#8fd3f4', label: 'Glass entrance' }
-      ] },
-    { id: 'tower', name: 'Water tower', sky: '#dff3e4', ground: '#c5e1a5',
-      slots: [
-        { id: 'column', solid: 'cylinder', x: 336, y: 205, w: 56, h: 160, color: '#90a4ae', label: 'Column' },
-        { id: 'block', solid: 'cube', x: 312, y: 330, w: 105, h: 105, color: '#a1887f', label: 'Base block' },
-        { id: 'tank', solid: 'sphere', x: 270, y: 36, w: 186, h: 186, color: '#b0bec5', label: 'Water tank' }
-      ] }
+  /* one big build: a castle with 10 solids, in three colour themes (decision: "Which castle will you build?") */
+  var THEMES = [
+    { name: 'Sandstone fort', stone: '#e3cfa1', tower: '#d3b983', gate: '#b9965a', roof: '#c0504d', beacon: '#f6a800', sky: '#ffe9c7', ground: '#d9c7a0' },
+    { name: 'Grey stone castle', stone: '#b9c1c8', tower: '#9aa6b0', gate: '#7d8994', roof: '#4a5fa8', beacon: '#e2558f', sky: '#d6e9ff', ground: '#c5e1a5' },
+    { name: 'Red-brick keep', stone: '#c9776a', tower: '#b25f52', gate: '#8d4a40', roof: '#4f4a58', beacon: '#26a9b8', sky: '#e7e0ff', ground: '#cfe3b3' }
   ];
-  var STRUCTS = ALL;
-  /* decision Q4: the learner's landmark is built first */
+  function castle(k) {
+    var t = THEMES[k] || THEMES[0];
+    return { id: 'castle' + k, name: t.name, sky: t.sky, ground: t.ground,
+      /* slots are listed in building order: walls and keep first, towers, then roofs and the beacon */
+      slots: [
+        { id: 'wallL', solid: 'cuboid', x: 178, y: 300, w: 112, h: 130, color: t.stone, label: 'Left wall' },
+        { id: 'wallR', solid: 'cuboid', x: 450, y: 300, w: 112, h: 130, color: t.stone, label: 'Right wall' },
+        { id: 'keep', solid: 'cuboid', x: 285, y: 215, w: 170, h: 215, color: t.stone, label: 'Keep' },
+        { id: 'gate', solid: 'cube', x: 335, y: 345, w: 70, h: 85, color: t.gate, label: 'Gatehouse' },
+        { id: 'towerL', solid: 'cylinder', x: 78, y: 190, w: 104, h: 240, color: t.tower, label: 'Left tower' },
+        { id: 'towerR', solid: 'cylinder', x: 558, y: 190, w: 104, h: 240, color: t.tower, label: 'Right tower' },
+        { id: 'coneL', solid: 'cone', x: 70, y: 96, w: 120, h: 96, color: t.roof, label: 'Left tower roof' },
+        { id: 'coneR', solid: 'cone', x: 550, y: 96, w: 120, h: 96, color: t.roof, label: 'Right tower roof' },
+        { id: 'roof', solid: 'pyramid', x: 290, y: 96, w: 160, h: 120, color: t.roof, label: 'Keep roof' },
+        { id: 'beacon', solid: 'sphere', x: 347, y: 48, w: 46, h: 46, color: t.beacon, label: 'Beacon' }
+      ] };
+  }
+  var ALL = [castle(0), castle(1), castle(2)];
+  var STRUCTS = [ALL[0]];
+  /* decision Q4: which castle theme the learner builds */
   function order() {
     var o = App.Path.pick('landmark'), k = o ? o.key : 0;
-    STRUCTS = [ALL[k]].concat(ALL.filter(function (x, i) { return i !== k; }));
+    STRUCTS = [ALL[k]];
+    /* progress saved by the old three-building version: there is only one build now */
+    var x = App.State.data('build');
+    if (x.index !== 0) { x.index = 0; App.State.save(); }
   }
   var el, ctx, selected = null;
 
@@ -44,6 +51,36 @@
   function S() { return STRUCTS[d().index]; }
   function filled(sid, slot) { return !!(d().filled[sid] && d().filled[sid][slot]); }
   function structDone(st) { return st.slots.every(function (sl) { return filled(st.id, sl.id); }); }
+
+  function num(st, sl) { return st.slots.indexOf(sl) + 1; }
+  function badge(st, sl) {
+    var cx = sl.x + sl.w / 2, cy = sl.y + sl.h / 2;
+    return '<g class="slot__num" pointer-events="none"><circle cx="' + cx + '" cy="' + cy + '" r="15" fill="#410099" stroke="#fff" stroke-width="3"/>' +
+      '<text x="' + cx + '" y="' + (cy + 5.5) + '" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="Nunito,sans-serif">' + num(st, sl) + '</text></g>';
+  }
+  /* the blueprint: a technical drawing of the finished castle, parts numbered like the dashed outlines */
+  function blueprint(st) {
+    var g = '<rect width="740" height="470" fill="#1d4f9c"/>';
+    for (var i = 0; i <= 740; i += 37) g += '<path d="M' + i + ' 0V470" stroke="rgba(255,255,255,.12)" stroke-width="1"/>';
+    for (var j = 0; j <= 470; j += 47) g += '<path d="M0 ' + j + 'H740" stroke="rgba(255,255,255,.12)" stroke-width="1"/>';
+    g += '<path d="M20 430H720" stroke="#fff" stroke-width="3"/>';
+    st.slots.forEach(function (sl) {
+      g += App.Shapes.draw(sl.solid, sl.x, sl.y, sl.w, sl.h, { outline: true });
+    });
+    st.slots.forEach(function (sl) {
+      var cx = sl.x + sl.w / 2, cy = sl.y + sl.h / 2;
+      g += '<circle cx="' + cx + '" cy="' + cy + '" r="17" fill="#ffd77a" stroke="#1d4f9c" stroke-width="3"/>' +
+        '<text x="' + cx + '" y="' + (cy + 6) + '" text-anchor="middle" font-size="18" font-weight="800" fill="#1d4f9c" font-family="Nunito,sans-serif">' + num(st, sl) + '</text>';
+    });
+    return '<svg class="bp__svg" viewBox="0 0 740 470" role="img" aria-label="Blueprint of the ' + st.name + '">' + g + '</svg>';
+  }
+  function bpHTML(st) {
+    var rows = st.slots.map(function (sl) {
+      var on = filled(st.id, sl.id);
+      return '<li class="bp__row' + (on ? ' is-done' : '') + '"><b>' + num(st, sl) + '</b><span>' + sl.label + '</span>' + (on ? App.icon('check') : '') + '</li>';
+    }).join('');
+    return '<p class="build__tray-title">Blueprint</p>' + blueprint(st) + '<ol class="bp__list">' + rows + '</ol>';
+  }
 
   function scene(stIn, full) {
     var st = stIn || S(), g = '';
@@ -56,6 +93,7 @@
            App.Shapes.draw(sl.solid, sl.x, sl.y, sl.w, sl.h, on ? { color: sl.color } : { outline: true }) +
            '<rect class="slot__hit" x="' + sl.x + '" y="' + sl.y + '" width="' + sl.w + '" height="' + sl.h + '" fill="transparent"/>' +
            (on && !full ? '<g class="slot__tag"><rect x="' + (sl.x + sl.w / 2 - 58) + '" y="' + (sl.y + sl.h / 2 - 15) + '" width="116" height="30" rx="15" fill="rgba(35,31,32,.78)"/><text x="' + (sl.x + sl.w / 2) + '" y="' + (sl.y + sl.h / 2 + 6) + '" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">' + App.FACTS[sl.solid].name.replace('Square p', 'P') + '</text></g>' : '') +
+           (!on && !full ? badge(st, sl) : '') +
            '</g>';
     });
     if (full) return '<svg viewBox="0 0 740 470" width="740" height="470" role="img" aria-label="' + st.name + '">' + g + '</svg>';
@@ -70,6 +108,7 @@
   function paint() {
     var data = d();
     el.querySelector('.build__stage').innerHTML = scene();
+    el.querySelector('.build__bp').innerHTML = bpHTML(S());
     el.querySelectorAll('.slot').forEach(function (g) {
       if (g.classList.contains('is-filled')) return;
       g.addEventListener('click', function () { if (selected) drop(selected, g.dataset.drop); else ctx.feedback('Pick a solid from the tray first, or drag one here.', 'info'); });
@@ -160,7 +199,6 @@
     mount: function (root, c) {
       el = root; ctx = c; selected = null;
       order();
-      var tabs = STRUCTS.map(function (s, i) { return '<button type="button" class="st-tab" data-i="' + i + '"' + (i === 0 ? ' data-tip="Your landmark: it will stand beside your garden"' : '') + '>' + App.icon(i === 0 ? 'star' : 'build') + '<span>' + s.name + '</span>' + App.icon('check', 'st-tab__ok') + '</button>'; }).join('');
       var tray = TOKENS.map(function (k) {
         return '<button type="button" class="token" data-solid="' + k + '" aria-pressed="false">' + App.Shapes.icon(k, 64) + '<span>' + App.FACTS[k].name.replace('Square p', 'P') + '</span></button>';
       }).join('');
@@ -168,11 +206,12 @@
         '<div class="build">' +
           '<aside class="build__tray" aria-label="3D solids tray"><p class="build__tray-title">3D solids</p>' + tray + '</aside>' +
           '<div class="build__main">' +
-            '<div class="build__top"><div class="st-tabs" role="group" aria-label="Structures">' + tabs + '</div><span class="build__count tag"></span></div>' +
+            '<div class="build__top"><span class="build__drop">Build area: drop each solid on its numbered dashed outline</span><span class="build__count tag"></span></div>' +
             '<div class="build__stage"></div>' +
             '<div class="build__bottom"><div class="build__recipe" aria-live="polite"></div>' +
             '</div>' +
           '</div>' +
+          '<aside class="build__bp" aria-label="Castle blueprint"></aside>' +
         '</div>';
       el.querySelectorAll('.token').forEach(function (t) {
         App.Drag.attach(t, {
@@ -186,9 +225,9 @@
     },
     guide: function () {
       var data = d(), st = S(), next = st.slots.filter(function (sl) { return !filled(st.id, sl.id); })[0];
-      if (!next) return data.index < STRUCTS.length - 1 ? 'Press Next structure to rebuild another building.' : 'Press Next to design your garden.';
+      if (!next) return 'The castle stands! Press Next to design your garden.';
       if (selected) return 'Now tap the dashed outline where your ' + App.FACTS[selected].name.toLowerCase() + ' fits.';
-      return st.name + ': which 3D solid makes the ' + next.label.toLowerCase() + '? Drag it from the tray.';
+      return 'Blueprint part ' + (S().slots.indexOf(next) + 1) + ', the ' + next.label.toLowerCase() + ': which 3D solid makes it? Drag it from the tray.';
     },
     pointer: function (level) {
       var snap = JSON.stringify([d().index, d().filled, selected]);
@@ -216,7 +255,7 @@
     },
     hints: function () {
       var st = S(), next = st.slots.filter(function (sl) { return !filled(st.id, sl.id); })[0];
-      if (!next) return ['Press Next structure at the bottom right to rebuild another building.'];
+      if (!next) return ['Press Next at the bottom right to design your garden.'];
       return ['Study the outline: round or flat-sided? Does it end in a point?', CLUE[next.solid],
               'Builders use solids: towers are often round, roofs pointed, rooms box-shaped.'];
     }
