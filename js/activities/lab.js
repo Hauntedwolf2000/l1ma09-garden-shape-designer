@@ -18,7 +18,13 @@
   ];
   var TOTAL = 5;
   var KIND = { faces: 'Faces', edges: 'Edges', vertices: 'Vertices' };
-  var el, ctx;
+  var el, ctx, views = [], raf = 0, mode = 'faces';
+  var EMPTY = { faces: [], edges: [], vertices: [] };
+  function stopLoop() { cancelAnimationFrame(raf); views = []; }
+  function loop() {
+    views.forEach(function (w) { if (!w.drag) w.v.ry += .012; w.v.render(EMPTY, mode); });
+    raf = requestAnimationFrame(loop);
+  }
 
   function d() { return App.State.data('lab'); }
   /* a repeatable shuffle from the learner's seed */
@@ -41,6 +47,7 @@
   }
 
   function paint() {
+    stopLoop();
     var x = d(), r = round(), dots = '';
     for (var i = 0; i < TOTAL; i++) dots += '<i class="spot__dot' + (x.solved[i] ? ' is-ok' : i === x.index ? ' is-now' : '') + '"></i>';
     if (!r) {
@@ -48,12 +55,32 @@
       return;
     }
     var opts = x.opts[x.order[x.index]].map(function (k) {
-      return '<button type="button" class="spot__card" data-k="' + k + '" aria-label="' + App.FACTS[k].name + '">' + App.Shapes.icon(k, 120) + '<span>' + App.FACTS[k].name + '</span></button>';
+      return '<div class="spot__card" role="button" tabindex="0" data-k="' + k + '" aria-label="' + App.FACTS[k].name + '. Drag to turn, tap to choose.' + '"><canvas width="400" height="210"></canvas><span>' + App.FACTS[k].name + '</span></div>';
     }).join('');
     el.innerHTML = '<div class="spot">' +
       '<div class="spot__clue"><p class="spot__kind">' + KIND[r.k] + ' &middot; round ' + (x.index + 1) + ' of ' + TOTAL + '</p><h2 class="spot__q">' + r.q + '</h2><div class="spot__dots">' + dots + '</div></div>' +
       '<div class="spot__grid">' + opts + '</div></div>';
-    el.querySelectorAll('.spot__card').forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.k, b); }); });
+    mode = r.k;
+    el.querySelectorAll('.spot__card').forEach(function (b, i) { bind3d(b, i); });
+    loop();
+  }
+  /* every card is a small 3D scene: drag to turn the solid, tap (no drag) to choose it */
+  function bind3d(card, i) {
+    var cv = card.querySelector('canvas');
+    if (cv.offsetWidth > 50 && cv.offsetHeight > 50) { cv.width = cv.offsetWidth; cv.height = cv.offsetHeight; }
+    var v = new App.Solid3D.Viewer(cv, card.dataset.k), w = { v: v, drag: false };
+    v.rx = .45; v.ry = .6 + i * 1.3; views.push(w);
+    var down = null;
+    cv.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, rx: v.rx, ry: v.ry, moved: false }; w.drag = true; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      var dx = (e.clientX - down.x) / (App.scale || 1), dy = (e.clientY - down.y) / (App.scale || 1);
+      if (Math.hypot(dx, dy) > 6) down.moved = true;
+      if (down.moved) { v.ry = down.ry + dx * .014; v.rx = Math.max(-1.45, Math.min(1.45, down.rx + dy * .014)); }
+    });
+    cv.addEventListener('pointerup', function () { var tap = down && !down.moved; down = null; w.drag = false; if (tap) pick(card.dataset.k, card); });
+    cv.addEventListener('pointercancel', function () { down = null; w.drag = false; });
+    card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(card.dataset.k, card); } });
   }
 
   function solve(r, tries, revealed) {
@@ -64,16 +91,16 @@
     ctx.feedback((revealed ? 'Here is the answer. ' : 'Yes! ') + facts(r.a), revealed ? 'info' : 'ok');
     App.Sound.play(revealed ? 'tap' : 'ok');
     setTimeout(function () { if (!el || !el.isConnected) return; paint(); if (App.Assess.labDone(d()).ok) App.Assess.complete('lab'); ctx.refresh(); }, 1100);
-    if (el) el.querySelectorAll('.spot__card').forEach(function (b) { b.disabled = true; b.classList.toggle('is-right', b.dataset.k === r.a); });
+    if (el) el.querySelectorAll('.spot__card').forEach(function (b) { b.classList.add('is-locked'); b.classList.toggle('is-right', b.dataset.k === r.a); });
   }
   function pick(k, btn) {
     var x = d(), r = round();
-    if (!r || x.busy) return;
+    if (!r || btn.classList.contains('is-locked')) return;
     App.Assess.attempt('lab');
     var n = x.tries[x.index] || 0;
     if (k === r.a) { solve(r, n, false); return; }
     n++; x.tries[x.index] = n; App.State.save();
-    App.Anim.shake(btn); btn.classList.add('is-wrong'); btn.disabled = true;
+    App.Anim.shake(btn); btn.classList.add('is-wrong', 'is-locked');
     if (n >= App.Assess.REVEAL_AFTER) { solve(r, n, true); return; }
     App.Sound.play('bad');
     ctx.feedback(facts(k) + ' Not a match: try another solid.', 'bad');
@@ -82,17 +109,17 @@
 
   App.Activities.lab = {
     mount: function (root, c) { el = root; ctx = c; setup(); paint(); },
-    unmount: function () { el = null; },
+    unmount: function () { stopLoop(); el = null; },
     progress: function () { return Math.min(1, App.Assess.labDone(d()).count / TOTAL); },
     guide: function () {
       var r = round();
       if (!r) return 'All five solids spotted. Press Next.';
-      return 'Read the clue, then tap the one solid that matches.';
+      return 'Read the clue, turn the solids to check, then tap the one that matches.';
     },
     pointer: function () {
       var snap = JSON.stringify([d().index, d().tries]);
       return {
-        find: function () { var r = round(); return r ? el.querySelector('.spot__card[data-k="' + r.a + '"]:not(:disabled)') : App.$next(); },
+        find: function () { var r = round(); return r ? el.querySelector('.spot__card[data-k="' + r.a + '"]:not(.is-locked)') : App.$next(); },
         done: function () { return JSON.stringify([d().index, d().tries]) !== snap; }
       };
     },
@@ -100,7 +127,7 @@
       var r = round();
       if (!r) return ['Press Next to move shapes.'];
       var tip = { faces: 'Count only the flat faces. A face is a flat side you could put a hand on.', edges: 'An edge is where two faces meet.', vertices: 'A vertex is a corner: a point where edges meet.' }[r.k];
-      return [tip, 'Cross out the solids that do not fit the number in the clue.'];
+      return [tip, 'Drag a solid to turn it: dashed lines show the edges and corners at the back.'];
     }
   };
 })();

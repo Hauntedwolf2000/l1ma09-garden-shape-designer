@@ -618,7 +618,11 @@ img,svg,a{-webkit-user-drag:none;user-select:none}
 .spot__dot.is-now{background:var(--accent)}.spot__dot.is-ok{background:var(--ok)}
 .spot__grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;min-height:0}
 .spot__card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:var(--r-lg);border:2px solid var(--line);background:#fff;font-family:var(--font-body);font-weight:800;font-size:var(--fs-lead);color:var(--ink);cursor:pointer;transition:transform .15s,border-color .15s}
-.spot__card:hover:not(:disabled){border-color:var(--brand);transform:translateY(-2px)}
-.spot__card .shape-icon{width:120px;height:120px}
+.spot__card:hover:not(.is-locked){border-color:var(--brand)}
+.spot__card canvas{width:100%;flex:1;min-height:0;cursor:grab;touch-action:none}
+.spot__card{padding:6px 6px 8px;overflow:hidden}
+.spot__card.is-locked{cursor:default}
+.spot__card.is-locked canvas{cursor:default;pointer-events:none}
+.spot__card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .spot__card.is-wrong{border-color:var(--bad);background:var(--bad-100);opacity:.7}
 .spot__card.is-right{border-color:var(--ok);background:var(--ok-100)}
